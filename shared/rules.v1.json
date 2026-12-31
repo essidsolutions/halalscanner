@@ -19,7 +19,7 @@
     }
   ],
   "haram_terms": [
-    {"canonical_id":"ING-PORK","terms":["pork","porc","porco","cochon","swin","swine","hog","pig","carne de porco","bife de porco","presunto","jambon","schwein","schweinefleisch","cerdo","cochinillo","khanzir","khinzir","khînzir","خنزير","suino","suína","suíno"]},
+    {"canonical_id":"ING-PORK","terms":["pork","porc","porco","cochon","swin","swine","hog","pig","carne de porco","bife de porco","presunto","jambon","schwein","schweinefleisch","cerdo","cochinillo","jamón","tocino","lard","banha","speck","khanzir","khinzir","khînzir","خنزير","suino","suína","saino","suina","suíno","viande porcine","grasa de cerdo","grasas animales","sanglier","varkensvlees"]},
     {"canonical_id":"ING-ALCOHOL","terms":["alcohol","ethanol","wine","beer","rum","liqueur","brandy","alcool","vin","cerveja","biere","bier","wein","kohol","خمور"]},
     {"canonical_id":"ING-BLOOD","terms":["blood","blood pudding","sang","sangue","blut","دم"]}
   ],
