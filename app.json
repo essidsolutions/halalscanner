@@ -1,17 +1,27 @@
 {
   "expo": {
-    "name": "halalscanner",
+    "name": "HalalScanner",
     "slug": "halalscanner",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow HalalScanner to use the camera to scan product barcodes.",
+        "NSLocationWhenInUseUsageDescription": "Allow HalalScanner to calculate accurate prayer times for your location."
+      }
     },
     "android": {
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#090D18",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +29,25 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "name": "HalalScanner",
+      "shortName": "HalalScanner",
+      "description": "Scan products, compare ingredients, and submit missing products for halal review."
+    },
+    "plugins": [
+      "expo-font",
+      "expo-location",
+      "expo-notifications",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#090D18"
+        }
+      ],
+      "expo-splash-screen"
+    ]
   }
 }
