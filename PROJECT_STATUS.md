@@ -8,7 +8,7 @@
 | W003 | complete | Synthetic 3-product import; 6/6 backend tests; migration 002; idempotency/quarantine pass | W004 |
 | W004 | complete | GTIN/UPC validation, search and exact pork resolution; 11/11 backend tests | W005 |
 | W005 | complete | Shared JSON rule set; client/backend conformance; 18/18 client fixtures; 14/14 backend tests | W006 |
-| W006 | pending | Shared behavior partially absent | W006 |
+| W006 | complete | Typed API client, timeout/dedup/base URL, stale-response guard; 23 Vitest/W026 9/9 pass | W007 |
 | W007 | pending | Local browser admin only | W007 |
 | W008 | pending | Submission form exists locally | W008 |
 | W009 | pending | SQLite/cache partial | W009 |
