@@ -20,7 +20,7 @@
 | W015 | complete | Server provider contract added; fixture exact-GTIN, disabled UPCitemdb default, wrong-GTIN/dedup tests; 16 targeted backend tests | W016 |
 | W016 | complete | Incremental checksums, unchanged runs, formulation updates, negative-cache invalidation and locked CLI dry-run; 5 targeted tests | W017 |
 | W017 | complete | Versioned SQLite fixture packs for PT/ES/FR/DE/GB/BE/NL, SHA-256 manifests, delta and integrity verification; 2 pack tests | W018 |
-| W018 | pending | No enrichment | W018 |
+| W018 | complete | Authorized retailer feed preview module, GTIN/rights/market/duplicate quarantine and synthetic tests; 7 enrichment/importer tests | W019 |
 | W019 | pending | No formal regression suite | W019 |
 | W020 | pending | No backup system | W020 |
 | W021 | pending | No workflow | W021 |
