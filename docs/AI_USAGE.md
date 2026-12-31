@@ -22,3 +22,4 @@
 | 18 | W016 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | 5 importer/offline tests; CLI dry-run | PASS |
 | 19 | W017 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | 2 offline pack tests across 7 markets | PASS |
 | 20 | W018 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | 7 enrichment/importer tests | PASS |
+| 21 | W019-W025 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 36/36; backend 34/34; Expo Doctor 20/20; web export pass; Playwright 9/9 | PASS |

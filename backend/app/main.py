@@ -14,6 +14,7 @@ from .rules import evaluate, load_rules
 from .coverage import build_coverage_report
 from .e_numbers import lookup_e_number
 from .providers import lookup_fixture, lookup_upcitemdb
+from .metrics import snapshot
 
 app = FastAPI(title="HalalScanner API", version="0.1.0")
 Base.metadata.create_all(bind=engine)
@@ -39,6 +40,11 @@ def readiness(db: Session = Depends(get_db)):
         return {"status": "ready", "database": "ok"}
     except Exception as exc:
         raise HTTPException(status_code=503, detail="database unavailable") from exc
+
+
+@app.get("/v1/ops/metrics")
+def operational_metrics():
+    return snapshot()
 
 
 @app.get("/v1/rules")

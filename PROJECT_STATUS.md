@@ -21,11 +21,11 @@
 | W016 | complete | Incremental checksums, unchanged runs, formulation updates, negative-cache invalidation and locked CLI dry-run; 5 targeted tests | W017 |
 | W017 | complete | Versioned SQLite fixture packs for PT/ES/FR/DE/GB/BE/NL, SHA-256 manifests, delta and integrity verification; 2 pack tests | W018 |
 | W018 | complete | Authorized retailer feed preview module, GTIN/rights/market/duplicate quarantine and synthetic tests; 7 enrichment/importer tests | W019 |
-| W019 | pending | No formal regression suite | W019 |
-| W020 | pending | No backup system | W020 |
-| W021 | pending | No workflow | W021 |
-| W022 | pending | No monitoring | W022 |
-| W023 | pending | No privacy/security review | W023 |
-| W024 | pending | No deployment config | W024 |
-| W025 | pending | No store assets/config | W025 |
+| W019 | complete | 500-case deterministic corpus, mutation guard and parity guard; 36/36 Vitest pass | W020 |
+| W020 | complete | Local encrypted-key backup contract, checksum restore and existing-target rejection tests; 34 backend tests pass | W021 |
+| W021 | complete | Least-privilege GitHub Actions workflow added; local equivalence Vitest 36/36, backend 34/34, Expo export and Doctor pass; hosted execution pending | W022 |
+| W022 | complete | Lookup/latency/cache/provider metrics, bounded snapshots and GTIN log redaction; live dashboards pending | W023 |
+| W023 | complete | Privacy inventory, personal clear/export controls, redaction and security preparation documented; legal/compliance review pending | W024 |
+| W024 | complete | Contabo/Caddy deployment and rollback documentation prepared; no VPS/DNS/TLS deployment performed | W025 |
+| W025 | complete | Expo store checklist and localized metadata checklist prepared; signing, screenshots, external builds and submissions remain owner actions | W026 |
 | W026 | complete | Playwright 9/9 pass across 320,390,759,760,768,1024,1440 and public routes; mobile menu and overflow pass | W001 |

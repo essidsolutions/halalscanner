@@ -179,6 +179,25 @@ export async function saveOfflineCache(products: ManagedProduct[]) {
   await AsyncStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(products));
 }
 
+export async function clearPersonalHistory() {
+  await Promise.all([
+    AsyncStorage.removeItem(HISTORY_KEY),
+    AsyncStorage.removeItem(WATCHLIST_KEY),
+    AsyncStorage.removeItem(SHOPPING_KEY),
+    AsyncStorage.removeItem(ALLERGY_KEY),
+  ]);
+}
+
+export async function exportPersonalData(): Promise<string> {
+  const [history, watchlist, shopping, allergies] = await Promise.all([
+    getScanHistory(),
+    getWatchlist(),
+    getShoppingList(),
+    getAllergySettings(),
+  ]);
+  return JSON.stringify({ history, watchlist, shopping, allergies }, null, 2);
+}
+
 export async function getAppearancePreferences(): Promise<AppearancePreferences> {
   const stored = await AsyncStorage.getItem(APPEARANCE_KEY);
   if (!stored) return { theme: 'dark', language: 'en' };
