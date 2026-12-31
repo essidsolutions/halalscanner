@@ -12,6 +12,8 @@ from .schemas import ProductCreate, ProductOut, SubmissionCreate
 from .barcode import cache_negative, get_negative, normalize_gtin, valid_gtin
 from .rules import evaluate, load_rules
 from .coverage import build_coverage_report
+from .e_numbers import lookup_e_number
+from .providers import lookup_fixture, lookup_upcitemdb
 
 app = FastAPI(title="HalalScanner API", version="0.1.0")
 Base.metadata.create_all(bind=engine)
@@ -50,6 +52,22 @@ def classify(payload: dict):
         text=payload.get("text") or "",
         barcode=payload.get("barcode"),
     )
+
+
+@app.get("/v1/e-numbers/{code}")
+def get_e_number(code: str):
+    entry = lookup_e_number(code)
+    if not entry:
+        raise HTTPException(status_code=404, detail="E/INS number not found")
+    return entry
+
+
+@app.get("/v1/providers/status")
+def provider_status():
+    return {
+        "upcitemdb": lookup_upcitemdb("012345678905"),
+        "fixture": lookup_fixture("012345678905"),
+    }
 
 
 @app.get("/v1/products/resolve")
@@ -134,6 +152,23 @@ def resolve_gtin(gtin: str = Query(..., min_length=8, max_length=14), db: Sessio
                 "reasons": ["External lookup timed out or failed"],
                 "sources_checked": ["local catalog"],
             }
+        if payload["status"] in ("not_found", "network_error"):
+            fixture = lookup_fixture(normalized)
+            observations = fixture["observations"]
+            if observations:
+                observation = observations[0]
+                payload = {
+                    "gtin": normalized,
+                    "name": observation["name"],
+                    "brand": observation["brand"],
+                    "ingredients": observation["ingredients"],
+                    "status": "doubtful",
+                    "reasons": [
+                        "Secondary fixture identity match",
+                        "No complete verified ingredient evidence",
+                    ],
+                    "sources_checked": ["fixture provider"],
+                }
         cache_negative(normalized, payload)
         return payload
     assessment = db.query(models.Assessment).filter(
