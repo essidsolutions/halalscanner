@@ -1,0 +1,67 @@
+from datetime import datetime
+
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import relationship
+
+from .database import Base
+
+
+class Product(Base):
+    __tablename__ = "products"
+    __table_args__ = (UniqueConstraint("gtin", "market", name="uq_products_gtin_market"),)
+
+    id = Column(Integer, primary_key=True)
+    gtin = Column(Text, nullable=False)
+    market = Column(String(16), nullable=True)
+    name = Column(Text, nullable=True)
+    brand = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    observations = relationship("ProductObservation", back_populates="product", cascade="all, delete-orphan")
+    assessments = relationship("Assessment", back_populates="product", cascade="all, delete-orphan")
+
+
+class ProductObservation(Base):
+    __tablename__ = "product_observations"
+
+    id = Column(Integer, primary_key=True)
+    product_id = Column(Integer, ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    source = Column(String(64), nullable=False)
+    source_id = Column(String(128), nullable=True)
+    source_version = Column(String(64), nullable=True)
+    name = Column(Text, nullable=True)
+    brand = Column(Text, nullable=True)
+    ingredients_original = Column(Text, nullable=True)
+    ingredients_json = Column(JSON, nullable=True)
+    observed_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+    product = relationship("Product", back_populates="observations")
+
+
+class Assessment(Base):
+    __tablename__ = "assessments"
+
+    id = Column(Integer, primary_key=True)
+    product_id = Column(Integer, ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    status = Column(String(32), nullable=False)
+    review_state = Column(String(32), nullable=False, default="draft")
+    rule_version = Column(String(64), nullable=True)
+    reasons_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    product = relationship("Product", back_populates="assessments")
+
+
+class Submission(Base):
+    __tablename__ = "submissions"
+    __table_args__ = (
+        UniqueConstraint("gtin", "ingredients_original", name="uq_submission_identity"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    gtin = Column(Text, nullable=False)
+    name = Column(Text, nullable=True)
+    brand = Column(Text, nullable=True)
+    ingredients_original = Column(Text, nullable=True)
+    image_url = Column(Text, nullable=True)
+    status = Column(String(32), nullable=False, default="pending")
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

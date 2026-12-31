@@ -1,0 +1,55 @@
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
+from fastapi.testclient import TestClient
+
+
+def make_client():
+    fd, path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    os.environ["DATABASE_URL"] = f"sqlite:///{path}"
+    from app.database import Base, engine
+    import app.models
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    from app.main import app
+    return TestClient(app), path
+
+
+def test_liveness_and_readiness():
+    client, path = make_client()
+    assert client.get("/health/live").json() == {"status": "ok"}
+    assert client.get("/health/ready").status_code == 200
+
+
+def test_leading_zero_gtin_and_persistence():
+    client, path = make_client()
+    response = client.post("/v1/products", json={
+        "gtin": "001234567890",
+        "market": "PT",
+        "name": "Fixture",
+        "brand": "Brand",
+        "ingredients_original": "water, sugar",
+    })
+    assert response.status_code == 200
+    resolved = client.get("/v1/products/resolve", params={"gtin": "001234567890"})
+    assert resolved.status_code == 200
+    assert resolved.json()["gtin"] == "001234567890"
+
+
+def test_invalid_gtin_and_duplicate_submission():
+    client, path = make_client()
+    invalid = client.get("/v1/products/resolve", params={"gtin": "abc"})
+    assert invalid.status_code == 422
+    payload = {
+        "gtin": "5601312180692",
+        "name": "Carne de Porco",
+        "ingredients_original": "porco",
+    }
+    first = client.post("/v1/submissions", json=payload)
+    second = client.post("/v1/submissions", json=payload)
+    assert first.json()["duplicate"] is False
+    assert second.json()["duplicate"] is True
