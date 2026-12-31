@@ -1,0 +1,31 @@
+# Project status
+
+| ID | State | Evidence / risk | Next |
+|---|---|---|---|
+| W000 | complete | Baseline audit; TypeScript pass; Expo Doctor 20/20; web export pass | W026 |
+| W001 | pending | Unsafe green/default fallback remains to audit | W001 |
+| W002 | pending | No FastAPI/PostgreSQL implementation | W002 |
+| W003 | pending | No import pipeline | W003 |
+| W004 | pending | Direct API and fallback lookup exist | W004 |
+| W005 | pending | Hardcoded plus heuristic only | W005 |
+| W006 | pending | Shared behavior partially absent | W006 |
+| W007 | pending | Local browser admin only | W007 |
+| W008 | pending | Submission form exists locally | W008 |
+| W009 | pending | SQLite/cache partial | W009 |
+| W010 | pending | No coverage dashboard | W010 |
+| W011 | pending | No certification evidence model | W011 |
+| W012 | hold | Pending W001-W011 | W012 |
+| W013 | pending | Partial languages | W013 |
+| W014 | pending | No E-number/INS registry | W014 |
+| W015 | pending | UPCitemdb only | W015 |
+| W016 | pending | No sync | W016 |
+| W017 | pending | No packages | W017 |
+| W018 | pending | No enrichment | W018 |
+| W019 | pending | No formal regression suite | W019 |
+| W020 | pending | No backup system | W020 |
+| W021 | pending | No workflow | W021 |
+| W022 | pending | No monitoring | W022 |
+| W023 | pending | No privacy/security review | W023 |
+| W024 | pending | No deployment config | W024 |
+| W025 | pending | No store assets/config | W025 |
+| W026 | next | Existing web fixes need automated responsive verification | W026 |
