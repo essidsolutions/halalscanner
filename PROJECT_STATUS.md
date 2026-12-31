@@ -16,7 +16,7 @@
 | W011 | complete | Certification migration/endpoints; scope, expiry, revoke tests; 20/20 backend suite | W012 |
 | W012 | complete | Local beta rehearsal passes: Expo Doctor, web export, 23 Vitest, 9 Playwright, 20 backend tests | W013 |
 | W013 | complete | PT/ES/EN/FR/DE/AR pork aliases; 29/29 Vitest conformance fixtures | W014 |
-| W014 | pending | No E-number/INS registry | W014 |
+| W014 | complete | E/INS registry, 33/33 Vitest and 23/23 backend tests pass | W015 |
 | W015 | pending | UPCitemdb only | W015 |
 | W016 | pending | No sync | W016 |
 | W017 | pending | No packages | W017 |

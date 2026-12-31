@@ -17,3 +17,4 @@
 | 13 | W011 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 20/20; migration 005; certification scope tests | PASS |
 | 14 | W012 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | beta rehearsal: Expo Doctor; export; Vitest 23/23; Playwright 9/9; pytest 20/20 | PASS |
 | 15 | W013 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 29/29 multilingual aliases | PASS |
+| 16 | W014 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 33/33; pytest 23/23; E/INS registry | PASS |
