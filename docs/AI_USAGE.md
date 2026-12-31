@@ -10,3 +10,4 @@
 | 6 | W004 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | pytest 11/11; migration head; exact pork GTIN | PASS |
 | 7 | W005 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 18/18; pytest 14/14; tsc; expo export | PASS |
 | 8 | W006 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 23/23; Playwright 9/9; tsc; expo export | PASS |
+| 9 | W007 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 15/15; migration 003; auth/moderation tests | PASS |

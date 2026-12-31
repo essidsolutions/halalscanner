@@ -65,6 +65,10 @@ class Submission(Base):
     image_url = Column(Text, nullable=True)
     status = Column(String(32), nullable=False, default="pending")
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+    revision = Column(Integer, nullable=False, default=1)
+    reviewer = Column(String(128), nullable=True)
+    review_reason = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class ImportRun(Base):
@@ -89,4 +93,16 @@ class ImportReject(Base):
     run_id = Column(Integer, ForeignKey("import_runs.id", ondelete="CASCADE"), nullable=False)
     source_row = Column(Text, nullable=True)
     reason = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+
+
+class ModerationEvent(Base):
+    __tablename__ = "moderation_events"
+
+    id = Column(Integer, primary_key=True)
+    submission_id = Column(Integer, ForeignKey("submissions.id", ondelete="CASCADE"), nullable=False)
+    action = Column(String(32), nullable=False)
+    reviewer = Column(String(128), nullable=False)
+    reason = Column(Text, nullable=True)
+    revision = Column(Integer, nullable=False)
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

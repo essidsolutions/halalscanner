@@ -1,7 +1,8 @@
 import os
+from datetime import datetime
 import httpx
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -9,9 +10,18 @@ from .database import Base, engine, get_db
 from . import models
 from .schemas import ProductCreate, ProductOut, SubmissionCreate
 from .barcode import cache_negative, get_negative, normalize_gtin, valid_gtin
+from .rules import evaluate, load_rules
 
 app = FastAPI(title="HalalScanner API", version="0.1.0")
 Base.metadata.create_all(bind=engine)
+
+
+def require_admin(authorization: str | None = Header(default=None)):
+    expected = os.getenv("APP_ADMIN_TOKEN", "")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Admin authentication is not configured")
+    if authorization != f"Bearer {expected}":
+        raise HTTPException(status_code=401, detail="Unauthorized")
 
 
 @app.get("/health/live")
@@ -26,6 +36,19 @@ def readiness(db: Session = Depends(get_db)):
         return {"status": "ready", "database": "ok"}
     except Exception as exc:
         raise HTTPException(status_code=503, detail="database unavailable") from exc
+
+
+@app.get("/v1/rules")
+def get_rules():
+    return load_rules()
+
+
+@app.post("/v1/classify")
+def classify(payload: dict):
+    return evaluate(
+        text=payload.get("text") or "",
+        barcode=payload.get("barcode"),
+    )
 
 
 @app.get("/v1/products/resolve")
@@ -261,3 +284,97 @@ def submit_product(payload: SubmissionCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(submission)
     return {"id": submission.id, "status": "pending", "duplicate": False}
+
+
+@app.get("/v1/admin/submissions")
+def list_submissions(
+    status: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+):
+    query = db.query(models.Submission)
+    if status:
+        query = query.filter(models.Submission.status == status)
+    submissions = query.order_by(models.Submission.created_at.desc()).all()
+    return [
+        {
+            "id": submission.id,
+            "gtin": submission.gtin,
+            "name": submission.name,
+            "brand": submission.brand,
+            "ingredients_original": submission.ingredients_original,
+            "image_url": submission.image_url,
+            "status": submission.status,
+            "revision": submission.revision,
+        }
+        for submission in submissions
+    ]
+
+
+@app.patch("/v1/admin/submissions/{submission_id}")
+def moderate_submission(
+    submission_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+):
+    action = payload.get("action")
+    revision = payload.get("revision")
+    reviewer = payload.get("reviewer")
+    reason = payload.get("reason")
+    if action not in ("approve", "reject"):
+        raise HTTPException(status_code=422, detail="action must be approve or reject")
+    if not reviewer:
+        raise HTTPException(status_code=422, detail="reviewer is required")
+
+    submission = db.query(models.Submission).filter(models.Submission.id == submission_id).first()
+    if not submission:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    if submission.status != "pending":
+        raise HTTPException(status_code=409, detail="Submission already reviewed")
+    if revision != submission.revision:
+        raise HTTPException(status_code=409, detail="Revision conflict")
+
+    submission.status = "approved" if action == "approve" else "rejected"
+    submission.revision += 1
+    submission.reviewer = reviewer
+    submission.review_reason = reason
+    submission.reviewed_at = datetime.utcnow()
+
+    db.add(
+        models.ModerationEvent(
+            submission_id=submission.id,
+            action=submission.status,
+            reviewer=reviewer,
+            reason=reason,
+            revision=submission.revision,
+        )
+    )
+
+    if action == "approve":
+        product = db.query(models.Product).filter(models.Product.gtin == submission.gtin).first()
+        if not product:
+            product = models.Product(
+                gtin=submission.gtin,
+                name=submission.name,
+                brand=submission.brand,
+            )
+            db.add(product)
+            db.flush()
+        assessment = models.Assessment(
+            product_id=product.id,
+            status="doubtful",
+            review_state="approved",
+            rule_version="manual-review-v1",
+            reasons_json=[reason or "Approved submission requires evidence review"],
+        )
+        db.add(assessment)
+
+    db.commit()
+    db.refresh(submission)
+    return {
+        "id": submission.id,
+        "status": submission.status,
+        "revision": submission.revision,
+        "reviewer": submission.reviewer,
+    }

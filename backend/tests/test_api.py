@@ -69,3 +69,35 @@ def test_name_search_route():
     client, path = make_client()
     response = client.get("/v1/products/search", params={"q": "porco"})
     assert response.status_code in (200, 503)
+
+
+def test_admin_moderation_requires_auth_and_supports_approval():
+    os.environ["APP_ADMIN_TOKEN"] = "test-admin-token"
+    client, path = make_client()
+    submit = client.post("/v1/submissions", json={
+        "gtin": "5601312180692",
+        "name": "Carne de Porco",
+        "ingredients_original": "porco",
+    })
+    submission_id = submit.json()["id"]
+
+    unauthorized = client.patch(
+        f"/v1/admin/submissions/{submission_id}",
+        json={"action": "approve", "revision": 1, "reviewer": "reviewer"},
+    )
+    assert unauthorized.status_code == 401
+
+    approved = client.patch(
+        f"/v1/admin/submissions/{submission_id}",
+        headers={"Authorization": "Bearer test-admin-token"},
+        json={"action": "approve", "revision": 1, "reviewer": "reviewer", "reason": "Evidence checked"},
+    )
+    assert approved.status_code == 200
+    assert approved.json()["status"] == "approved"
+
+    replay = client.patch(
+        f"/v1/admin/submissions/{submission_id}",
+        headers={"Authorization": "Bearer test-admin-token"},
+        json={"action": "reject", "revision": 1, "reviewer": "reviewer"},
+    )
+    assert replay.status_code == 409
