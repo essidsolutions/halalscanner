@@ -128,3 +128,19 @@ def test_correction_submission_validation():
         "source_type": "correction",
     })
     assert invalid.status_code == 422
+
+
+def test_admin_coverage_requires_auth_and_marks_targets_unmeasured():
+    os.environ["APP_ADMIN_TOKEN"] = "test-admin-token"
+    client, path = make_client()
+    unauthorized = client.get("/v1/admin/coverage")
+    assert unauthorized.status_code == 401
+    authorized = client.get(
+        "/v1/admin/coverage",
+        headers={"Authorization": "Bearer test-admin-token"},
+    )
+    assert authorized.status_code == 200
+    report = authorized.json()
+    assert report["market_target"] == "PT"
+    assert report["false_green"] == "unmeasured"
+    assert report["coverage_status"] == "unmeasured"

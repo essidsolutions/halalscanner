@@ -12,7 +12,7 @@
 | W007 | complete | Bearer admin routes, optimistic revision, audit events, approved/rejected tests | W008 |
 | W008 | complete | Duplicate demand, correction validation and market/source fields; 17/17 backend tests | W009 |
 | W009 | complete | Portugal synthetic SQLite package and manifest; checksum test; 18/18 backend tests | W010 |
-| W010 | pending | No coverage dashboard | W010 |
+| W010 | complete | Admin coverage endpoint; benchmark CLI; 19/19 backend tests; false-green explicitly unmeasured | W011 |
 | W011 | pending | No certification evidence model | W011 |
 | W012 | hold | Pending W001-W011 | W012 |
 | W013 | pending | Partial languages | W013 |

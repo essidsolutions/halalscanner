@@ -11,6 +11,7 @@ from . import models
 from .schemas import ProductCreate, ProductOut, SubmissionCreate
 from .barcode import cache_negative, get_negative, normalize_gtin, valid_gtin
 from .rules import evaluate, load_rules
+from .coverage import build_coverage_report
 
 app = FastAPI(title="HalalScanner API", version="0.1.0")
 Base.metadata.create_all(bind=engine)
@@ -316,6 +317,11 @@ def unresolved_demand(db: Session = Depends(get_db)):
         }
         for submission in submissions
     ]
+
+
+@app.get("/v1/admin/coverage")
+def coverage(db: Session = Depends(get_db), _admin=Depends(require_admin)):
+    return build_coverage_report(db)
 
 
 @app.get("/v1/admin/submissions")
