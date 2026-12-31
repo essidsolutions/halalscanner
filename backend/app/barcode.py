@@ -71,3 +71,10 @@ def get_negative(key: str) -> dict | None:
         _NEGATIVE_CACHE.pop(key, None)
         return None
     return payload
+
+
+def clear_negative(key: str | None = None) -> None:
+    if key is None:
+        _NEGATIVE_CACHE.clear()
+    else:
+        _NEGATIVE_CACHE.pop(key, None)

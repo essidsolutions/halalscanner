@@ -1,5 +1,6 @@
 import argparse
 from pathlib import Path
+import os
 
 from app.database import SessionLocal
 from app.database import Base, engine
@@ -14,7 +15,20 @@ def main() -> None:
     parser.add_argument("--version", default="v1")
     parser.add_argument("--mode", choices=["sample", "dry-run", "batch", "resume"], default="sample")
     parser.add_argument("--batch-size", type=int, default=100)
+    parser.add_argument("--lock-file", type=Path, default=Path("/tmp/halalscanner-import.lock"))
+    parser.add_argument("--schedule", action="store_true", help="Require explicit opt-in for scheduled imports")
     args = parser.parse_args()
+
+    if args.schedule and os.getenv("HALALSCANNER_IMPORT_SCHEDULE", "").strip() != "enabled":
+        parser.error("Scheduled imports require HALALSCANNER_IMPORT_SCHEDULE=enabled")
+
+    lock_handle = args.lock_file.open("a+")
+    try:
+        import fcntl
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (ImportError, BlockingIOError):
+        lock_handle.close()
+        raise SystemExit("Another import run holds the lock")
 
     rows = read_source(args.path, args.format)
     if args.mode == "resume":
@@ -35,6 +49,7 @@ def main() -> None:
         print(result)
     finally:
         db.close()
+        lock_handle.close()
 
 
 if __name__ == "__main__":

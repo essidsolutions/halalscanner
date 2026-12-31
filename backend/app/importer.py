@@ -9,6 +9,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import ImportReject, ImportRun, Product, ProductObservation
+from .barcode import clear_negative
+from .rules import evaluate
 
 
 SYNTHETIC_FIXTURE = [
@@ -95,6 +97,23 @@ def import_rows(
     dry_run: bool = False,
 ) -> dict:
     checksum = checksum_rows(rows)
+    previous = db.query(ImportRun).filter(
+        ImportRun.source == source,
+        ImportRun.version == version,
+        ImportRun.status.in_(["completed", "dry_run"]),
+    ).order_by(ImportRun.id.desc()).first()
+    unchanged = previous is not None and previous.checksum == checksum
+    if unchanged:
+        return {
+            "run_id": previous.id,
+            "checksum": checksum,
+            "distinct_products": previous.distinct_products,
+            "accepted_rows": 0,
+            "unchanged_rows": previous.distinct_products,
+            "changed_rows": 0,
+            "rejected_rows": 0,
+            "status": "unchanged",
+        }
     run = ImportRun(
         source=source,
         version=version,
@@ -106,6 +125,7 @@ def import_rows(
 
     accepted = 0
     rejected = 0
+    changed = 0
     distinct_gtins: set[str] = set()
 
     for index, row in enumerate(rows):
@@ -143,27 +163,47 @@ def import_rows(
             ProductObservation.source_id == gtin,
             ProductObservation.source_version == version,
         ).first()
+        observation_values = {
+            "name": row.get("product_name_pt") or row.get("product_name"),
+            "brand": row.get("brands"),
+            "ingredients_original": row.get("ingredients_text"),
+            "ingredients_json": {
+                "original": row.get("ingredients_text"),
+                "en": row.get("ingredients_text_en"),
+                "pt": row.get("ingredients_text_pt"),
+                "es": row.get("ingredients_text_es"),
+                "fr": row.get("ingredients_text_fr"),
+                "de": row.get("ingredients_text_de"),
+                "ar": row.get("ingredients_text_ar"),
+            },
+        }
         if not existing:
-            db.add(
-                ProductObservation(
-                    product_id=product.id,
-                    source=source,
-                    source_id=gtin,
-                    source_version=version,
-                    name=row.get("product_name_pt") or row.get("product_name"),
-                    brand=row.get("brands"),
-                    ingredients_original=row.get("ingredients_text"),
-                    ingredients_json={
-                        "original": row.get("ingredients_text"),
-                        "en": row.get("ingredients_text_en"),
-                        "pt": row.get("ingredients_text_pt"),
-                        "es": row.get("ingredients_text_es"),
-                        "fr": row.get("ingredients_text_fr"),
-                        "de": row.get("ingredients_text_de"),
-                        "ar": row.get("ingredients_text_ar"),
-                    },
-                )
-            )
+            db.add(ProductObservation(
+                product_id=product.id,
+                source=source,
+                source_id=gtin,
+                source_version=version,
+                **observation_values,
+            ))
+            changed += 1
+        elif (
+            existing.name != observation_values["name"]
+            or existing.brand != observation_values["brand"]
+            or existing.ingredients_original != observation_values["ingredients_original"]
+            or existing.ingredients_json != observation_values["ingredients_json"]
+        ):
+            for key, value in observation_values.items():
+                setattr(existing, key, value)
+            changed += 1
+            clear_negative(gtin)
+            for assessment in product.assessments:
+                if assessment.review_state == "draft":
+                    result = evaluate(
+                        text=observation_values["ingredients_original"] or "",
+                        barcode=gtin,
+                    )
+                    assessment.status = result["status"]
+                    assessment.reasons_json = result["reasons"]
         accepted += 1
 
     run.accepted_rows = accepted
@@ -178,6 +218,8 @@ def import_rows(
         "checksum": checksum,
         "distinct_products": len(distinct_gtins),
         "accepted_rows": accepted,
+        "unchanged_rows": 0,
+        "changed_rows": changed,
         "rejected_rows": rejected,
         "status": run.status,
     }

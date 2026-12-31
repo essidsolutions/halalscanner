@@ -18,7 +18,7 @@
 | W013 | complete | PT/ES/EN/FR/DE/AR pork aliases; 29/29 Vitest conformance fixtures | W014 |
 | W014 | complete | E/INS registry, 33/33 Vitest and 23/23 backend tests pass | W015 |
 | W015 | complete | Server provider contract added; fixture exact-GTIN, disabled UPCitemdb default, wrong-GTIN/dedup tests; 16 targeted backend tests | W016 |
-| W016 | pending | No sync | W016 |
+| W016 | complete | Incremental checksums, unchanged runs, formulation updates, negative-cache invalidation and locked CLI dry-run; 5 targeted tests | W017 |
 | W017 | pending | No packages | W017 |
 | W018 | pending | No enrichment | W018 |
 | W019 | pending | No formal regression suite | W019 |

@@ -19,3 +19,4 @@
 | 15 | W013 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 29/29 multilingual aliases | PASS |
 | 16 | W014 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 33/33; pytest 23/23; E/INS registry | PASS |
 | 17 | W015 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | 16 targeted backend tests; provider contract | PASS |
+| 18 | W016 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | 5 importer/offline tests; CLI dry-run | PASS |
