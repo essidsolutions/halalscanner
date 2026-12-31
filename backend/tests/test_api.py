@@ -28,16 +28,16 @@ def test_liveness_and_readiness():
 def test_leading_zero_gtin_and_persistence():
     client, path = make_client()
     response = client.post("/v1/products", json={
-        "gtin": "001234567890",
+        "gtin": "012345678905",
         "market": "PT",
         "name": "Fixture",
         "brand": "Brand",
         "ingredients_original": "water, sugar",
     })
     assert response.status_code == 200
-    resolved = client.get("/v1/products/resolve", params={"gtin": "001234567890"})
+    resolved = client.get("/v1/products/resolve", params={"gtin": "012345678905"})
     assert resolved.status_code == 200
-    assert resolved.json()["gtin"] == "001234567890"
+    assert resolved.json()["gtin"] == "012345678905"
 
 
 def test_invalid_gtin_and_duplicate_submission():
@@ -53,3 +53,19 @@ def test_invalid_gtin_and_duplicate_submission():
     second = client.post("/v1/submissions", json=payload)
     assert first.json()["duplicate"] is False
     assert second.json()["duplicate"] is True
+
+
+def test_exact_pork_gtin_is_haram():
+    client, path = make_client()
+    response = client.get(
+        "/v1/products/resolve",
+        params={"gtin": "5601312180692"},
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "haram"
+
+
+def test_name_search_route():
+    client, path = make_client()
+    response = client.get("/v1/products/search", params={"q": "porco"})
+    assert response.status_code in (200, 503)
