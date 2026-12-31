@@ -69,6 +69,11 @@ class Submission(Base):
     reviewer = Column(String(128), nullable=True)
     review_reason = Column(Text, nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    market = Column(String(16), nullable=True)
+    correction_gtin = Column(Text, nullable=True)
+    source_type = Column(String(32), nullable=False, default="missing")
+    demand_count = Column(Integer, nullable=False, default=1)
+    contact_hash = Column(String(128), nullable=True)
 
 
 class ImportRun(Base):

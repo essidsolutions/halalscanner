@@ -31,3 +31,6 @@ class SubmissionCreate(BaseModel):
     brand: str | None = None
     ingredients_original: str | None = None
     image_url: str | None = None
+    market: str | None = Field(default=None, max_length=16)
+    correction_gtin: str | None = Field(default=None, max_length=14)
+    source_type: Literal["missing", "correction"] = "missing"

@@ -10,7 +10,7 @@
 | W005 | complete | Shared JSON rule set; client/backend conformance; 18/18 client fixtures; 14/14 backend tests | W006 |
 | W006 | complete | Typed API client, timeout/dedup/base URL, stale-response guard; 23 Vitest/W026 9/9 pass | W007 |
 | W007 | complete | Bearer admin routes, optimistic revision, audit events, approved/rejected tests | W008 |
-| W008 | pending | Submission form exists locally | W008 |
+| W008 | complete | Duplicate demand, correction validation and market/source fields; 17/17 backend tests | W009 |
 | W009 | pending | SQLite/cache partial | W009 |
 | W010 | pending | No coverage dashboard | W010 |
 | W011 | pending | No certification evidence model | W011 |

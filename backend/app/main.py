@@ -271,6 +271,8 @@ def submit_product(payload: SubmissionCreate, db: Session = Depends(get_db)):
         models.Submission.ingredients_original == payload.ingredients_original,
     ).first()
     if existing:
+        existing.demand_count = (existing.demand_count or 1) + 1
+        db.commit()
         return {"id": existing.id, "status": "pending", "duplicate": True}
     submission = models.Submission(
         gtin=payload.gtin,
@@ -278,12 +280,42 @@ def submit_product(payload: SubmissionCreate, db: Session = Depends(get_db)):
         brand=payload.brand,
         ingredients_original=payload.ingredients_original,
         image_url=payload.image_url,
+        market=payload.market,
+        correction_gtin=payload.correction_gtin,
+        source_type=payload.source_type,
         status="pending",
     )
     db.add(submission)
     db.commit()
     db.refresh(submission)
     return {"id": submission.id, "status": "pending", "duplicate": False}
+
+
+@app.post("/v1/submissions/correction")
+def submit_correction(payload: SubmissionCreate, db: Session = Depends(get_db)):
+    if payload.source_type != "correction":
+        raise HTTPException(status_code=422, detail="source_type must be correction")
+    if not payload.gtin.isdigit():
+        raise HTTPException(status_code=422, detail="GTIN must contain digits only")
+    if payload.correction_gtin and not payload.correction_gtin.isdigit():
+        raise HTTPException(status_code=422, detail="Correction GTIN must contain digits only")
+    return submit_product(payload, db)
+
+
+@app.get("/v1/submissions/demand")
+def unresolved_demand(db: Session = Depends(get_db)):
+    submissions = db.query(models.Submission).filter(
+        models.Submission.status == "pending",
+    ).order_by(models.Submission.demand_count.desc()).all()
+    return [
+        {
+            "gtin": submission.gtin,
+            "market": submission.market,
+            "source_type": submission.source_type,
+            "demand_count": submission.demand_count or 1,
+        }
+        for submission in submissions
+    ]
 
 
 @app.get("/v1/admin/submissions")

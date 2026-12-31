@@ -101,3 +101,30 @@ def test_admin_moderation_requires_auth_and_supports_approval():
         json={"action": "reject", "revision": 1, "reviewer": "reviewer"},
     )
     assert replay.status_code == 409
+
+
+def test_duplicate_submission_increments_demand():
+    client, path = make_client()
+    payload = {
+        "gtin": "5601312180692",
+        "market": "PT",
+        "name": "Carne de Porco",
+        "ingredients_original": "porco",
+    }
+    first = client.post("/v1/submissions", json=payload)
+    second = client.post("/v1/submissions", json=payload)
+    assert first.json()["duplicate"] is False
+    assert second.json()["duplicate"] is True
+    demand = client.get("/v1/submissions/demand")
+    assert demand.status_code == 200
+    assert demand.json()[0]["demand_count"] == 2
+
+
+def test_correction_submission_validation():
+    client, path = make_client()
+    invalid = client.post("/v1/submissions/correction", json={
+        "gtin": "5601312180692",
+        "correction_gtin": "abc",
+        "source_type": "correction",
+    })
+    assert invalid.status_code == 422
