@@ -6,3 +6,4 @@
 | 2 | W026 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | tsc; expo export; Playwright W026 9/9 | PASS |
 | 3 | W001 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 8/8; tsc; expo export | PASS |
 | 4 | W002 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | pytest 3/3; Alembic upgrade/downgrade/reapply; health endpoints | PASS |
+| 5 | W003 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | pytest 6/6; migration 002; synthetic import 3 products | PASS |

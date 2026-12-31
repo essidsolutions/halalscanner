@@ -65,3 +65,28 @@ class Submission(Base):
     image_url = Column(Text, nullable=True)
     status = Column(String(32), nullable=False, default="pending")
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+
+
+class ImportRun(Base):
+    __tablename__ = "import_runs"
+
+    id = Column(Integer, primary_key=True)
+    source = Column(String(64), nullable=False)
+    version = Column(String(64), nullable=False)
+    checksum = Column(String(128), nullable=True)
+    status = Column(String(32), nullable=False)
+    distinct_products = Column(Integer, nullable=False, default=0)
+    accepted_rows = Column(Integer, nullable=False, default=0)
+    rejected_rows = Column(Integer, nullable=False, default=0)
+    started_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+    finished_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class ImportReject(Base):
+    __tablename__ = "import_rejects"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, ForeignKey("import_runs.id", ondelete="CASCADE"), nullable=False)
+    source_row = Column(Text, nullable=True)
+    reason = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

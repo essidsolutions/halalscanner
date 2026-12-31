@@ -5,7 +5,7 @@
 | W000 | complete | Baseline audit; TypeScript pass; Expo Doctor 20/20; web export pass | W026 |
 | W001 | complete | Vitest 8/8; exact pork fixtures; empty/doubtful/unverified paths conservative | W002 |
 | W002 | complete | FastAPI + PostgreSQL-ready models; 3/3 API tests; migration cycle pass; health pass | W003 |
-| W003 | pending | No import pipeline | W003 |
+| W003 | complete | Synthetic 3-product import; 6/6 backend tests; migration 002; idempotency/quarantine pass | W004 |
 | W004 | pending | Direct API and fallback lookup exist | W004 |
 | W005 | pending | Hardcoded plus heuristic only | W005 |
 | W006 | pending | Shared behavior partially absent | W006 |
