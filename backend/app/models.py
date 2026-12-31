@@ -111,3 +111,22 @@ class ModerationEvent(Base):
     reason = Column(Text, nullable=True)
     revision = Column(Integer, nullable=False)
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
+
+
+class Certification(Base):
+    __tablename__ = "certifications"
+
+    id = Column(Integer, primary_key=True)
+    issuer = Column(String(128), nullable=False)
+    certificate_ref = Column(String(128), nullable=False)
+    evidence_url = Column(Text, nullable=True)
+    gtin = Column(Text, nullable=True)
+    market = Column(String(16), nullable=True)
+    formulation = Column(Text, nullable=True)
+    valid_from = Column(DateTime(timezone=True), nullable=True)
+    valid_to = Column(DateTime(timezone=True), nullable=True)
+    status = Column(String(32), nullable=False, default="pending")
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    reviewer = Column(String(128), nullable=True)
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

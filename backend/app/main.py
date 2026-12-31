@@ -141,6 +141,19 @@ def resolve_gtin(gtin: str = Query(..., min_length=8, max_length=14), db: Sessio
         models.Assessment.review_state == "approved",
     ).order_by(models.Assessment.updated_at.desc()).first()
     status = assessment.status if assessment else "unknown"
+    now = datetime.utcnow()
+    certification = db.query(models.Certification).filter(
+        models.Certification.gtin == gtin,
+        models.Certification.status == "verified",
+        models.Certification.revoked_at.is_(None),
+    ).first()
+    if certification:
+        if certification.market and product.market and certification.market != product.market:
+            certification = None
+        if certification and certification.valid_to and certification.valid_to < now:
+            certification = None
+    if certification:
+        status = "certified"
     return {
         "gtin": gtin,
         "name": product.name,
@@ -150,6 +163,57 @@ def resolve_gtin(gtin: str = Query(..., min_length=8, max_length=14), db: Sessio
         "reasons": assessment.reasons_json if assessment else ["No reviewed assessment exists"],
         "sources_checked": ["local catalog"],
     }
+
+
+@app.post("/v1/admin/certifications")
+def create_certification(payload: dict, db: Session = Depends(get_db), _admin=Depends(require_admin)):
+    if not payload.get("issuer") or not payload.get("certificate_ref"):
+        raise HTTPException(status_code=422, detail="issuer and certificate_ref are required")
+    gtin = payload.get("gtin")
+    if gtin and (not gtin.isdigit() or not 8 <= len(gtin) <= 14):
+        raise HTTPException(status_code=422, detail="Invalid GTIN")
+    certification = models.Certification(
+        issuer=payload["issuer"],
+        certificate_ref=payload["certificate_ref"],
+        evidence_url=payload.get("evidence_url"),
+        gtin=gtin,
+        market=payload.get("market"),
+        formulation=payload.get("formulation"),
+        status="pending",
+        reviewer=payload.get("reviewer"),
+    )
+    db.add(certification)
+    db.commit()
+    db.refresh(certification)
+    return {"id": certification.id, "status": certification.status}
+
+
+@app.patch("/v1/admin/certifications/{certification_id}")
+def verify_certification(
+    certification_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+):
+    certification = db.query(models.Certification).filter(
+        models.Certification.id == certification_id,
+    ).first()
+    if not certification:
+        raise HTTPException(status_code=404, detail="Certification not found")
+    action = payload.get("action")
+    if action not in ("verify", "revoke"):
+        raise HTTPException(status_code=422, detail="action must be verify or revoke")
+    if action == "verify":
+        certification.status = "verified"
+        certification.verified_at = datetime.utcnow()
+    else:
+        certification.status = "revoked"
+        certification.revoked_at = datetime.utcnow()
+    if payload.get("reviewer"):
+        certification.reviewer = payload["reviewer"]
+    db.commit()
+    db.refresh(certification)
+    return {"id": certification.id, "status": certification.status}
 
 
 @app.post("/v1/products")

@@ -13,8 +13,8 @@
 | W008 | complete | Duplicate demand, correction validation and market/source fields; 17/17 backend tests | W009 |
 | W009 | complete | Portugal synthetic SQLite package and manifest; checksum test; 18/18 backend tests | W010 |
 | W010 | complete | Admin coverage endpoint; benchmark CLI; 19/19 backend tests; false-green explicitly unmeasured | W011 |
-| W011 | pending | No certification evidence model | W011 |
-| W012 | hold | Pending W001-W011 | W012 |
+| W011 | complete | Certification migration/endpoints; scope, expiry, revoke tests; 20/20 backend suite | W012 |
+| W012 | hold | Interpreted as interim rehearsal; rerun affected integration/regression/browser/release checks after queue | W013 |
 | W013 | pending | Partial languages | W013 |
 | W014 | pending | No E-number/INS registry | W014 |
 | W015 | pending | UPCitemdb only | W015 |

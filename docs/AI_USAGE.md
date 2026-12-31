@@ -14,3 +14,4 @@
 | 10 | W008 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 17/17; migration 004; demand/correction tests | PASS |
 | 11 | W009 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 18/18; 16KB synthetic Portugal pack; manifest checksum | PASS |
 | 12 | W010 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 19/19; coverage/benchmark fixture smoke | PASS |
+| 13 | W011 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 20/20; migration 005; certification scope tests | PASS |

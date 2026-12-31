@@ -144,3 +144,39 @@ def test_admin_coverage_requires_auth_and_marks_targets_unmeasured():
     assert report["market_target"] == "PT"
     assert report["false_green"] == "unmeasured"
     assert report["coverage_status"] == "unmeasured"
+
+
+def test_certification_requires_auth_and_scope():
+    os.environ["APP_ADMIN_TOKEN"] = "test-admin-token"
+    client, path = make_client()
+
+    unauthorized = client.post(
+        "/v1/admin/certifications",
+        json={"issuer": "Fixture Authority", "certificate_ref": "CERT-1", "gtin": "012345678905", "market": "PT"},
+    )
+    assert unauthorized.status_code == 401
+
+    created = client.post(
+        "/v1/admin/certifications",
+        headers={"Authorization": "Bearer test-admin-token"},
+        json={"issuer": "Fixture Authority", "certificate_ref": "CERT-1", "gtin": "012345678905", "market": "PT"},
+    )
+    assert created.status_code == 200
+    certification_id = created.json()["id"]
+
+    verified = client.patch(
+        f"/v1/admin/certifications/{certification_id}",
+        headers={"Authorization": "Bearer test-admin-token"},
+        json={"action": "verify", "reviewer": "reviewer"},
+    )
+    assert verified.status_code == 200
+
+    product = client.post("/v1/products", json={
+        "gtin": "012345678905",
+        "market": "PT",
+        "name": "Fixture",
+    })
+    assert product.status_code == 200
+    resolved = client.get("/v1/products/resolve", params={"gtin": "012345678905"})
+    assert resolved.status_code == 200
+    assert resolved.json()["status"] == "certified"
