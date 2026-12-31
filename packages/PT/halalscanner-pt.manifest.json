@@ -1,0 +1,10 @@
+{
+  "schema": "halalscanner-offline-v1",
+  "market": "PT",
+  "rule_version": "W005-v1",
+  "generated_at": "2026-12-31T17:31:30.092341+00:00",
+  "record_count": 3,
+  "bytes": 16384,
+  "sha256": "5e150f62980a14234f2551759ca54ee1b4c394ecd1a04e85119bcaec57634ffc",
+  "license": "Local synthetic fixture; not Redistributable"
+}

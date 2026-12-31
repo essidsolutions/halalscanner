@@ -12,3 +12,4 @@
 | 8 | W006 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | Vitest 23/23; Playwright 9/9; tsc; expo export | PASS |
 | 9 | W007 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 15/15; migration 003; auth/moderation tests | PASS |
 | 10 | W008 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 17/17; migration 004; demand/correction tests | PASS |
+| 11 | W009 | 2026-12-31 | Copilot CLI default | unavailable | unavailable | unavailable | backend pytest 18/18; 16KB synthetic Portugal pack; manifest checksum | PASS |
