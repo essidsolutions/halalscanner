@@ -1,0 +1,35 @@
+{
+  "rule_version": "W005-v1",
+  "locale_defaults": ["pt", "es", "en", "fr", "de", "ar"],
+  "supported_locales": ["pt", "es", "en", "fr", "de", "ar"],
+  "exact_haram_products": [
+    {
+      "canonical_id": "PORK-PT-5601312180692",
+      "barcode": "5601312180692",
+      "status": "haram",
+      "name": "Carne de Porco à Portuguesa",
+      "aliases": ["carne de porco", "porco portuguesa", "pork portuguese", "porc portuguais", "schweinefleisch portugiesisch", "lomo de cerdo portuguesa", "لحمة خنزير", "خنزير"]
+    },
+    {
+      "canonical_id": "PORK-PT-5607047005859",
+      "barcode": "5607047005859",
+      "status": "haram",
+      "name": "Presunto",
+      "aliases": ["presunto", "pork ham", "jambon porc", "schinken schweinefleisch", "jamon cerdo", "لحم خنزير"]
+    }
+  ],
+  "haram_terms": [
+    {"canonical_id":"ING-PORK","terms":["pork","porc","porco","cochon","swin","swine","hog","pig","carne de porco","bife de porco","presunto","jambon","schwein","schweinefleisch","cerdo","cochinillo","khanzir","khinzir","khînzir","خنزير","suino","suína","suíno"]},
+    {"canonical_id":"ING-ALCOHOL","terms":["alcohol","ethanol","wine","beer","rum","liqueur","brandy","alcool","vin","cerveja","biere","bier","wein","kohol","خمور"]},
+    {"canonical_id":"ING-BLOOD","terms":["blood","blood pudding","sang","sangue","blut","دم"]}
+  ],
+  "review_terms": [
+    {"canonical_id":"ING-GELATIN","terms":["gelatin","gelatine","gélatine","gelatina","gelatina alimentar"]},
+    {"canonical_id":"ING-E471","terms":["e471","ins471","mono and diglycerides","mono- and diglycerides","mono e digliceridos","mono et diglycerides","mono und diglyceride"]},
+    {"canonical_id":"ING-RENNET","terms":["rennet","animal rennet","présure","presure","lab"]},
+    {"canonical_id":"ING-COLLAGEN","terms":["collagen","collagene","collagène","colageno","colla"]},
+    {"canonical_id":"ING-ENZYME","terms":["enzyme","enzymes","enzima","enzymes"]},
+    {"canonical_id":"ING-NATURAL-FLAVOR","terms":["natural flavor","natural flavour","aroma natural","arome naturel","natürliches aroma","نكهة طبيعية"]}
+  ],
+  "negation_phrases": ["pork-free","porc-free","no pork","without pork","sem porco","sans porc","ohne schweinefleisch","sin cerdo","خالٍ من لحم الخنزير"]
+}
