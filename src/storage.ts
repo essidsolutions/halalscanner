@@ -1,6 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type ProductStatus = 'halal' | 'haram' | 'review';
+export type ProductStatus =
+  | 'certified'
+  | 'halal'
+  | 'haram'
+  | 'doubtful'
+  | 'review'
+  | 'unknown'
+  | 'not_found'
+  | 'network_error';
 
 export type ManagedProduct = {
   id: string;

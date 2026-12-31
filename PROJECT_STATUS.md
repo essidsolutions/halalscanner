@@ -3,7 +3,7 @@
 | ID | State | Evidence / risk | Next |
 |---|---|---|---|
 | W000 | complete | Baseline audit; TypeScript pass; Expo Doctor 20/20; web export pass | W026 |
-| W001 | pending | Unsafe green/default fallback remains to audit | W001 |
+| W001 | complete | Vitest 8/8; exact pork fixtures; empty/doubtful/unverified paths conservative | W002 |
 | W002 | pending | No FastAPI/PostgreSQL implementation | W002 |
 | W003 | pending | No import pipeline | W003 |
 | W004 | pending | Direct API and fallback lookup exist | W004 |

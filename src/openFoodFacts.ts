@@ -1,9 +1,18 @@
 import { getOfflineCache, getProducts } from './storage';
 import { findOfflineProduct, upsertOfflineProduct } from './offlineDatabase';
 import { classifyWithHardcodedDatabase } from './haramDatabase';
+import { classifyProductEvidence } from './classification';
 import { findHardcodedProductRule } from './haramDatabase';
 
-export type HalalStatus = 'halal' | 'haram' | 'review';
+export type HalalStatus =
+  | 'certified'
+  | 'halal'
+  | 'haram'
+  | 'doubtful'
+  | 'review'
+  | 'unknown'
+  | 'not_found'
+  | 'network_error';
 
 export type ProductResult = {
   barcode: string;
@@ -105,6 +114,28 @@ const DOUBTFUL_TERMS = [
 ];
 
 export function assessIngredients(text: string) {
+  const shared = classifyProductEvidence({
+    ingredients: text,
+  });
+  if (shared.status === 'haram') {
+    return {
+      status: 'haram' as const,
+      reasons: shared.reasons,
+    };
+  }
+  if (shared.status === 'doubtful') {
+    return {
+      status: 'review' as const,
+      reasons: shared.reasons,
+    };
+  }
+  if (!text.trim()) {
+    return {
+      status: 'review' as const,
+      reasons: ['No ingredient information was provided'],
+    };
+  }
+
   const normalized = text.toLowerCase();
   const haramMatches = HARAM_TERMS.filter((term) =>
     normalized.includes(term),
@@ -137,8 +168,11 @@ export function assessIngredients(text: string) {
   }
 
   return {
-    status: 'halal' as const,
-    reasons: ['No obvious haram or doubtful terms detected'],
+    status: 'review' as const,
+    reasons: [
+      'No explicit haram or doubtful terms were detected',
+      'A verified halal certification or complete positive evidence is still required',
+    ],
   };
 }
 
@@ -422,6 +456,10 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       sqliteProduct.brand ? [sqliteProduct.brand] : [],
       sqliteProduct.ingredients,
     );
+    const status: HalalStatus =
+      hardcoded.status === 'haram'
+        ? 'haram'
+        : 'review';
     return {
       barcode,
       name: sqliteProduct.name,
@@ -429,7 +467,7 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       ingredients: sqliteProduct.ingredients,
       labels: [],
       sourcesChecked: ['Offline SQLite database'],
-      status: hardcoded.status === 'haram' ? 'haram' : sqliteProduct.status,
+      status,
       reasons: hardcoded.status === 'haram'
         ? hardcoded.reasons
         : ['Loaded from the offline database', 'No network connection is required'],
@@ -459,7 +497,7 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       name: localProduct.name,
       brand: localProduct.brand,
       ingredients: localProduct.ingredients,
-      status: hardcoded.status === 'haram' ? 'haram' : localProduct.status,
+      status: hardcoded.status === 'haram' ? 'haram' : 'review',
       source: 'Admin database',
     });
     return {
@@ -470,7 +508,7 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       imageUrl: localProduct.imageUrl,
       labels: [],
       sourcesChecked: ['Admin database'],
-      status: hardcoded.status === 'haram' ? 'haram' : localProduct.status,
+      status: hardcoded.status === 'haram' ? 'haram' : 'review',
       reasons: hardcoded.status === 'haram'
         ? hardcoded.reasons
         : localProduct.status === 'review'
@@ -502,7 +540,7 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       name: cachedProduct.name,
       brand: cachedProduct.brand,
       ingredients: cachedProduct.ingredients,
-      status: hardcoded.status === 'haram' ? 'haram' : cachedProduct.status,
+      status: hardcoded.status === 'haram' ? 'haram' : 'review',
       source: 'Offline cache',
     });
     return {
@@ -513,7 +551,7 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       imageUrl: cachedProduct.imageUrl,
       labels: [],
       sourcesChecked: ['Offline cache'],
-      status: hardcoded.status === 'haram' ? 'haram' : cachedProduct.status,
+      status: hardcoded.status === 'haram' ? 'haram' : 'review',
       reasons: hardcoded.status === 'haram'
         ? hardcoded.reasons
         : ['Loaded from the offline cache', 'Network data was not required'],

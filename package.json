@@ -27,14 +27,16 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test:w026": "playwright test"
+    "test:w026": "playwright test",
+    "test:w001": "vitest run"
   },
   "private": true
 }

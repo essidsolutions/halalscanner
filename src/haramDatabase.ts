@@ -20,6 +20,27 @@ export type RuleExplanation = Record<'en' | 'ar' | 'fr' | 'pt' | 'de', string>;
 
 export const HARAM_PRODUCT_DATABASE: HardcodedProductRule[] = [
   {
+    barcode: '5607047005859',
+    status: 'haram',
+    name: 'Presunto / Produto com carne de porco',
+    reason: 'Explicit pork product',
+    aliases: [
+      'presunto',
+      'pork ham',
+      'jambon porc',
+      'schinken schweinefleisch',
+      'jamon cerdo',
+      'لحم خنزير',
+    ],
+    explanation: {
+      en: 'The exact barcode is a pork or pork-ham product. Pork and pork-derived ingredients are prohibited.',
+      ar: 'الرمز يطابق منتجًا من لحم الخنزير أو لحم الخنزير المقدد. الخنزير ومشتقاته محرمة.',
+      fr: 'Ce code correspond à un produit au porc ou au jambon de porc. Le porc et ses dérivés sont interdits.',
+      pt: 'Este código corresponde a um produto de porco ou presunto. Porco e derivados são Haram.',
+      de: 'Dieser Barcode entspricht einem Schweine- oder Schinkenprodukt. Schweinefleisch und Abkömmlinge sind haram.',
+    },
+  },
+  {
     barcode: '5601312180692',
     status: 'haram',
     name: 'Carne de Porco à Portuguesa',

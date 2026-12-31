@@ -87,8 +87,13 @@ const colors = {
 };
 
 const statusConfig = {
+  certified: { label: 'Certified Halal', color: '#2EC4A6', symbol: '✓' },
   halal: { label: 'Halal', color: colors.gold, symbol: '✓' },
   haram: { label: 'Haram', color: '#FF7A86', symbol: '×' },
+  doubtful: { label: 'Doubtful', color: colors.orange, symbol: '?' },
+  unknown: { label: 'Unknown', color: '#AEB2C1', symbol: '?' },
+  not_found: { label: 'Not found', color: '#AEB2C1', symbol: '?' },
+  network_error: { label: 'Network error', color: '#FF7A86', symbol: '!' },
   review: { label: 'Needs review', color: colors.orange, symbol: '?' },
 };
 
@@ -2446,8 +2451,12 @@ function WebProductSearch() {
           </Text>
           <View style={styles.webSearchGrid}>
             {results.map((item) => {
-              const cardStatus: 'halal' | 'haram' | 'review' =
-                item.barcode === '5601312180692' ? 'haram' : item.status;
+              const cardStatus: keyof typeof statusConfig =
+                item.barcode === '5601312180692'
+                  ? 'haram'
+                  : item.status in statusConfig
+                    ? item.status as keyof typeof statusConfig
+                    : 'review';
               return (
                 <View key={item.barcode} style={[styles.webSearchCard, theme === 'light' && styles.webSearchCardLight]}>
                 <View style={styles.webSearchImage}>
