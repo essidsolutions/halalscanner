@@ -1,0 +1,12 @@
+[
+  {"code":"E120","name":"Cochineal/carmine","status":"doubtful","reason":"Insect-derived; source and local scholarly treatment require verification"},
+  {"code":"E441","name":"Gelatine","status":"doubtful","reason":"May come from pork, other animals or alternatives"},
+  {"code":"E471","name":"Mono- and diglycerides of fatty acids","status":"doubtful","reason":"Fat source may be plant or animal"},
+  {"code":"E472","name":"Mono- and diglyceride esters","status":"doubtful","reason":"Source of fatty acids must be verified"},
+  {"code":"E422","name":"Glycerol","status":"doubtful","reason":"Origin may be plant, animal or synthetic"},
+  {"code":"E904","name":"Shellac","status":"doubtful","reason":"Insect-derived glazing agent"},
+  {"code":"E631","name":"Disodium inosinate","status":"doubtful","reason":"Source and processing may require verification"},
+  {"code":"E542","name":"Edible bone phosphate","status":"haram","reason":"May be animal/bone-derived; source is not safe without verification"},
+  {"code":"E270","name":"Lactic acid","status":"review","reason":"Source and fermentation process should be checked"},
+  {"code":"E322","name":"Lecithins","status":"doubtful","reason":"May be plant or animal-derived"}
+]

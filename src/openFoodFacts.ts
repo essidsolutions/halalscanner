@@ -2,6 +2,7 @@ import { getOfflineCache, getProducts } from './storage';
 import { findOfflineProduct, upsertOfflineProduct } from './offlineDatabase';
 import { classifyWithHardcodedDatabase } from './haramDatabase';
 import { classifyProductEvidence } from './classification';
+import { resolveApiProduct, searchApiProducts } from './apiClient';
 import { findHardcodedProductRule } from './haramDatabase';
 
 export type HalalStatus =
@@ -267,6 +268,29 @@ export async function searchProducts(query: string): Promise<ProductSearchItem[]
 
   let remoteResults: ProductSearchItem[] = [];
 
+  const apiSearch = await searchApiProducts(clean);
+  if (apiSearch.ok) {
+    for (const product of apiSearch.data.results) {
+      if (!product.gtin) continue;
+      if (isBarcodeQuery && product.gtin !== clean) continue;
+      remoteResults.push({
+        barcode: product.gtin,
+        name: product.name || 'Unknown product',
+        brands: product.brand ? [product.brand] : [],
+        imageUrl: product.image_url,
+        status: product.status === 'certified'
+          ? 'halal'
+          : product.status === 'doubtful'
+            ? 'review'
+            : product.status === 'haram'
+              ? 'haram'
+              : 'review',
+        ingredients: product.ingredients,
+        reasons: product.reasons,
+      });
+    }
+  }
+
   if (isBarcodeQuery && localResults.length === 0) {
     try {
       const direct = await lookupBarcode(clean);
@@ -444,6 +468,52 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       explanations: hardcodedRule.explanations,
       matchedTerms: hardcodedRule.matchedTerms,
       certainty: 'verified',
+      nutrition: {},
+    };
+  }
+
+  const apiResult = await resolveApiProduct(barcode);
+  if (apiResult.ok) {
+    const apiStatus = apiResult.data.status;
+    const hardcoded = classifyWithHardcodedDatabase(
+      barcode,
+      apiResult.data.name,
+      apiResult.data.brand ? [apiResult.data.brand] : [],
+      apiResult.data.ingredients,
+    );
+    const status: HalalStatus =
+      hardcoded.status === 'haram'
+        ? 'haram'
+        : apiStatus === 'certified'
+          ? 'certified'
+          : apiStatus === 'doubtful'
+            ? 'review'
+            : apiStatus === 'unknown'
+              ? 'unknown'
+              : apiStatus === 'not_found'
+                ? 'not_found'
+                : 'review';
+    return {
+      barcode,
+      name: apiResult.data.name || 'Unknown product',
+      brands: apiResult.data.brand ? [apiResult.data.brand] : [],
+      ingredients: apiResult.data.ingredients || '',
+      labels: [],
+      sourcesChecked: apiResult.data.sources_checked || ['local API'],
+      status,
+      reasons: hardcoded.status === 'haram'
+        ? hardcoded.reasons
+        : apiResult.data.reasons,
+      explanation: hardcoded.status === 'haram'
+        ? hardcoded.explanation
+        : apiResult.data.reasons.join('. '),
+      explanations: hardcoded.status === 'haram'
+        ? hardcoded.explanations
+        : undefined,
+      matchedTerms: hardcoded.matchedTerms,
+      certainty: hardcoded.status === 'haram'
+        ? 'verified'
+        : 'review',
       nutrition: {},
     };
   }

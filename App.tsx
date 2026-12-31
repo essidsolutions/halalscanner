@@ -1,4 +1,4 @@
-import { createContext, useContext, useCallback, useEffect, useState } from 'react';
+import { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
@@ -116,7 +116,7 @@ function TopBar({ title }: { title?: string }) {
           <Ionicons name="person" size={12} color={lightTheme ? '#607080' : colors.text} />
         </View>
       </View>
-      {title ? <Text style={styles.topTitle}>{title}</Text> : <View />}
+      {title ? <Text style={[styles.topTitle, lightTheme && styles.topTitleLight]}>{title}</Text> : <View />}
       <View style={styles.statusRight}>
         <Pressable accessibilityRole="button" accessibilityLabel="Open location settings">
           <Ionicons name="navigate-circle" size={25} color={lightTheme ? '#3C78B9' : '#70A7FF'} />
@@ -394,6 +394,7 @@ function ScanScreen() {
   const [missingBrand, setMissingBrand] = useState('');
   const [missingIngredients, setMissingIngredients] = useState('');
   const [missingImageUrl, setMissingImageUrl] = useState('');
+  const lookupSequence = useRef(0);
 
   useEffect(() => {
     if (!permission) requestPermission();
@@ -402,12 +403,14 @@ function ScanScreen() {
   const lookup = useCallback(async (value: string) => {
     const clean = value.trim();
     if (!clean) return;
+    const sequence = ++lookupSequence.current;
     setScanned(true);
     setLoading(true);
     setError('');
     setProduct(null);
     try {
       const result = await lookupBarcode(clean);
+      if (sequence !== lookupSequence.current) return;
       if (!result) setError('This barcode was not found in Open Food Facts.');
       else {
         setProduct(result);
@@ -440,13 +443,16 @@ function ScanScreen() {
         ].slice(0, 500));
       }
     } catch {
+      if (sequence !== lookupSequence.current) return;
       setError('Could not reach Open Food Facts. Check your connection.');
     } finally {
+      if (sequence !== lookupSequence.current) return;
       setLoading(false);
     }
   }, []);
 
   const reset = () => {
+    lookupSequence.current += 1;
     setScanned(false);
     setProduct(null);
     setError('');
@@ -1215,8 +1221,8 @@ function SubmitProductScreen() {
       ]}
       contentContainerStyle={[styles.screenContent, styles.webFormContent]}
     >
-      <Text style={styles.pageTitle}>{translate(language, 'submitProduct')}</Text>
-      <Text style={styles.webIntro}>
+      <Text style={[styles.pageTitle, theme === 'light' && styles.lightText]}>{translate(language, 'submitProduct')}</Text>
+      <Text style={[styles.webIntro, theme === 'light' && styles.lightMutedText]}>
         Send product details for community and administrator review. Submission does not guarantee a halal decision.
       </Text>
 
@@ -1235,45 +1241,45 @@ function SubmitProductScreen() {
           </Pressable>
         </View>
       ) : (
-        <View style={styles.webFormCard}>
+        <View style={[styles.webFormCard, theme === 'light' && styles.webFormCardLight]}>
           <View style={styles.webFormGrid}>
             <View style={styles.webFormField}>
-              <Text style={styles.formLabel}>{translate(language, 'barcodeRequired')} *</Text>
+              <Text style={[styles.formLabel, theme === 'light' && styles.formLabelLight]}>{translate(language, 'barcodeRequired')} *</Text>
               <TextInput
                 value={barcode}
                 onChangeText={(value) => setBarcode(value.replace(/[^0-9]/g, ''))}
                 placeholder="8413178360180"
                 placeholderTextColor="#777C8E"
                 keyboardType="number-pad"
-                style={styles.webInput}
+                style={[styles.webInput, theme === 'light' && styles.manualInputLight]}
               />
             </View>
             <View style={styles.webFormField}>
-              <Text style={styles.formLabel}>{translate(language, 'productName')} ({translate(language, 'optional')})</Text>
+              <Text style={[styles.formLabel, theme === 'light' && styles.formLabelLight]}>{translate(language, 'productName')} ({translate(language, 'optional')})</Text>
               <TextInput value={name} onChangeText={setName} placeholder={translate(language, 'productName')} placeholderTextColor="#777C8E" style={[styles.webInput, theme === 'light' && styles.manualInputLight]} />
             </View>
             <View style={styles.webFormField}>
-              <Text style={styles.formLabel}>{translate(language, 'brand')}</Text>
+              <Text style={[styles.formLabel, theme === 'light' && styles.formLabelLight]}>{translate(language, 'brand')}</Text>
               <TextInput value={brand} onChangeText={setBrand} placeholder={translate(language, 'brand')} placeholderTextColor="#777C8E" style={[styles.webInput, theme === 'light' && styles.manualInputLight]} />
             </View>
             <View style={styles.webFormField}>
-              <Text style={styles.formLabel}>{translate(language, 'contactOptional')}</Text>
-              <TextInput value={contact} onChangeText={setContact} placeholder="you@example.com" placeholderTextColor="#777C8E" autoCapitalize="none" keyboardType="email-address" style={styles.webInput} />
+              <Text style={[styles.formLabel, theme === 'light' && styles.formLabelLight]}>{translate(language, 'contactOptional')}</Text>
+              <TextInput value={contact} onChangeText={setContact} placeholder="you@example.com" placeholderTextColor="#777C8E" autoCapitalize="none" keyboardType="email-address" style={[styles.webInput, theme === 'light' && styles.manualInputLight]} />
             </View>
           </View>
 
-          <Text style={styles.formLabel}>{translate(language, 'ingredientsOptional')} ({translate(language, 'optional')})</Text>
+          <Text style={[styles.formLabel, theme === 'light' && styles.formLabelLight]}>{translate(language, 'ingredientsOptional')} ({translate(language, 'optional')})</Text>
           <TextInput
             value={ingredients}
             onChangeText={setIngredients}
             placeholder="Paste the full ingredient list..."
             placeholderTextColor="#777C8E"
             multiline
-            style={[styles.webInput, styles.webTextarea]}
+            style={[styles.webInput, styles.webTextarea, theme === 'light' && styles.manualInputLight]}
           />
 
-          <Text style={styles.formLabel}>{translate(language, 'labelImage')}</Text>
-          <TextInput value={imageUrl} onChangeText={setImageUrl} placeholder="https://" placeholderTextColor="#777C8E" autoCapitalize="none" keyboardType="url" style={styles.webInput} />
+          <Text style={[styles.formLabel, theme === 'light' && styles.formLabelLight]}>{translate(language, 'labelImage')}</Text>
+          <TextInput value={imageUrl} onChangeText={setImageUrl} placeholder="https://" placeholderTextColor="#777C8E" autoCapitalize="none" keyboardType="url" style={[styles.webInput, theme === 'light' && styles.manualInputLight]} />
 
           <Pressable style={styles.submitProductButton} onPress={submit}>
             <Ionicons name="paper-plane" size={20} color={colors.background} />
@@ -1469,7 +1475,7 @@ function AdminScreen() {
   if (!authenticated) {
     return (
       <View style={styles.adminLoginScreen}>
-        <View style={styles.adminLoginCard}>
+        <View style={[styles.adminLoginCard, theme === 'light' && styles.adminLoginCardLight]}>
           <View style={styles.adminLogo}><Ionicons name="shield-checkmark" size={38} color={colors.gold} /></View>
           <Text style={[styles.adminLoginTitle, theme === 'light' && styles.lightText]}>{translate(language, 'adminLogin')}</Text>
           <Text style={[styles.adminLoginSubtitle, theme === 'light' && styles.lightMutedText]}>{translate(language, 'adminLoginText')}</Text>
@@ -1479,7 +1485,7 @@ function AdminScreen() {
             placeholder={translate(language, 'password')}
             placeholderTextColor="#777C8E"
             secureTextEntry
-            style={styles.webInput}
+            style={[styles.webInput, theme === 'light' && styles.manualInputLight]}
           />
           <Pressable style={styles.submitProductButton} onPress={login}>
             <Text style={styles.submitProductButtonText}>{translate(language, 'signIn')}</Text>
@@ -2561,6 +2567,10 @@ function WebsiteHeader({
   const compactHeader = viewportWidth < 760;
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useEffect(() => {
+    setLanguageMenuOpen(false);
+    setMobileMenuOpen(false);
+  }, [active]);
   const navItems: { label: string; tab: Tab }[] = [
     { label: translate(language, 'home'), tab: 'landing' },
     { label: translate(language, 'search'), tab: 'search' },
@@ -2576,16 +2586,33 @@ function WebsiteHeader({
         theme === 'light' && styles.websiteHeaderLight,
       ]}
     >
-      <Pressable style={styles.websiteBrand} onPress={() => onNavigate('landing')}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="HalalScanner home"
+        style={styles.websiteBrand}
+        onPress={() => onNavigate('landing')}
+      >
         <View style={styles.websiteBrandIcon}>
           <Ionicons name="shield-checkmark" size={22} color={colors.background} />
         </View>
-        <Text style={styles.websiteBrandText}>HalalScanner</Text>
+        <Text style={[styles.websiteBrandText, theme === 'light' && styles.websiteBrandTextLight]}>
+          HalalScanner
+        </Text>
       </Pressable>
       <View style={[styles.websiteNav, compactHeader && styles.websiteNavMobileHidden]}>
         {navItems.map((item) => (
           <Pressable key={item.label} style={styles.websiteNavItem} onPress={() => onNavigate(item.tab)}>
-            <Text style={[styles.websiteNavText, item.tab === active && styles.websiteNavTextActive]}>{item.label}</Text>
+            <Text
+              style={[
+                styles.websiteNavText,
+                theme === 'light' && styles.websiteNavTextLight,
+                item.tab === active &&
+                  (item.tab !== 'landing' || item.label === translate(language, 'home')) &&
+                  (theme === 'light' ? styles.websiteNavTextActiveLight : styles.websiteNavTextActive),
+              ]}
+            >
+              {item.label}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -2659,7 +2686,7 @@ function WebsiteHeader({
         </View>
         {!compactHeader && (
           <Pressable style={styles.websiteAdminLink} onPress={() => onNavigate('admin')}>
-          <Text style={styles.websiteAdminLinkText}>{translate(language, 'admin')}</Text>
+          <Text style={[styles.websiteAdminLinkText, theme === 'light' && styles.websiteAdminLinkTextLight]}>{translate(language, 'admin')}</Text>
           </Pressable>
         )}
         {!compactHeader && (
@@ -2700,7 +2727,9 @@ function WebsiteHeader({
               accessibilityRole="button"
               style={[
                 styles.websiteMobileMenuItem,
-                item.tab === active && styles.websiteMobileMenuItemActive,
+                item.tab === active &&
+                  (item.tab !== 'landing' || item.label === translate(language, 'home')) &&
+                  styles.websiteMobileMenuItemActive,
               ]}
               onPress={() => {
                 setMobileMenuOpen(false);
@@ -2711,7 +2740,9 @@ function WebsiteHeader({
                 style={[
                   styles.websiteMobileMenuText,
                   theme === 'light' && styles.lightText,
-                  item.tab === active && styles.websiteMobileMenuTextActive,
+                  item.tab === active &&
+                    (item.tab !== 'landing' || item.label === translate(language, 'home')) &&
+                    styles.websiteMobileMenuTextActive,
                 ]}
               >
                 {item.label}
@@ -2794,7 +2825,7 @@ function WebsiteLanding({
           <Text style={[styles.websiteHeroTitle, theme === 'light' && styles.websiteHeroTitleLight]}>
             {translate(language, 'heroTitle')}
           </Text>
-          <Text style={styles.websiteHeroSubtitle}>
+          <Text style={[styles.websiteHeroSubtitle, theme === 'light' && styles.websiteHeroSubtitleLight]}>
             {translate(language, 'heroSubtitle')}
           </Text>
           <View style={styles.websiteHeroActions}>
@@ -2805,18 +2836,18 @@ function WebsiteLanding({
                 <Text style={styles.storeButtonLarge}>App Store</Text>
               </View>
             </Pressable>
-            <Pressable style={styles.websiteSecondaryCTA} onPress={() => openStore('android')}>
+            <Pressable style={[styles.websiteSecondaryCTA, theme === 'light' && styles.websiteSecondaryCTALight]} onPress={() => openStore('android')}>
               <Ionicons name="logo-google-playstore" size={21} color={colors.gold} />
               <View>
-                <Text style={styles.storeButtonSmallDark}>{translate(language, 'getItOn')}</Text>
-                <Text style={styles.storeButtonLargeDark}>Google Play</Text>
+                <Text style={[styles.storeButtonSmallDark, theme === 'light' && styles.storeButtonSmallLight]}>{translate(language, 'getItOn')}</Text>
+                <Text style={[styles.storeButtonLargeDark, theme === 'light' && styles.storeButtonLargeLight]}>Google Play</Text>
               </View>
             </Pressable>
           </View>
           <View style={styles.websiteTrustRow}>
-            <View style={styles.websiteTrustItem}><Ionicons name="checkmark-circle" size={18} color={colors.green} /><Text style={styles.websiteTrustText}>{translate(language, 'freeToUse')}</Text></View>
-            <View style={styles.websiteTrustItem}><Ionicons name="server-outline" size={18} color={colors.green} /><Text style={styles.websiteTrustText}>{translate(language, 'openDatabases')}</Text></View>
-            <View style={styles.websiteTrustItem}><Ionicons name="heart-outline" size={18} color={colors.green} /><Text style={styles.websiteTrustText}>{translate(language, 'supportDescription')}</Text></View>
+            <View style={styles.websiteTrustItem}><Ionicons name="checkmark-circle" size={18} color={colors.green} /><Text style={[styles.websiteTrustText, theme === 'light' && styles.websiteTrustTextLight]}>{translate(language, 'freeToUse')}</Text></View>
+            <View style={styles.websiteTrustItem}><Ionicons name="server-outline" size={18} color={colors.green} /><Text style={[styles.websiteTrustText, theme === 'light' && styles.websiteTrustTextLight]}>{translate(language, 'openDatabases')}</Text></View>
+            <View style={styles.websiteTrustItem}><Ionicons name="heart-outline" size={18} color={colors.green} /><Text style={[styles.websiteTrustText, theme === 'light' && styles.websiteTrustTextLight]}>{translate(language, 'supportDescription')}</Text></View>
           </View>
         </View>
 
@@ -2844,7 +2875,7 @@ function WebsiteLanding({
         </View>
       </View>
 
-      <View style={styles.websiteMetrics}>
+      <View style={[styles.websiteMetrics, theme === 'light' && styles.websiteMetricsLight]}>
         {[
           ['1', 'Universal barcode lookup'],
           ['5+', 'Open and local data sources'],
@@ -2852,7 +2883,7 @@ function WebsiteLanding({
         ].map(([value, label]) => (
           <View key={label} style={styles.websiteMetric}>
             <Text style={styles.websiteMetricValue}>{value}</Text>
-            <Text style={styles.websiteMetricLabel}>{label}</Text>
+            <Text style={[styles.websiteMetricLabel, theme === 'light' && styles.websiteMetricLabelLight]}>{label}</Text>
           </View>
         ))}
       </View>
@@ -2865,7 +2896,7 @@ function WebsiteLanding({
         <View style={styles.websiteFeatureGrid}>
           {features.map(([icon, title, text]) => (
             <View key={title} style={[styles.websiteFeatureCard, theme === 'light' && styles.websiteFeatureCardLight]}>
-              <View style={styles.websiteFeatureIcon}>
+              <View style={[styles.websiteFeatureIcon, theme === 'light' && styles.websiteFeatureIconLight]}>
                 <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.gold} />
               </View>
               <Text style={[styles.websiteFeatureTitle, theme === 'light' && styles.websiteFeatureTitleLight]}>{title}</Text>
@@ -2875,11 +2906,11 @@ function WebsiteLanding({
         </View>
       </View>
 
-      <View style={styles.websiteSubmitBanner}>
+      <View style={[styles.websiteSubmitBanner, theme === 'light' && styles.websiteSubmitBannerLight]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.websiteSectionKicker}>{translate(language, 'cannotFind')}</Text>
-          <Text style={styles.websiteSubmitTitle}>{translate(language, 'submitForReviewBanner')}</Text>
-          <Text style={styles.websiteSubmitText}>
+          <Text style={[styles.websiteSubmitTitle, theme === 'light' && styles.websiteSubmitTitleLight]}>{translate(language, 'submitForReviewBanner')}</Text>
+          <Text style={[styles.websiteSubmitText, theme === 'light' && styles.websiteSubmitTextLight]}>
             {translate(language, 'submitBannerText')}
           </Text>
         </View>
@@ -2889,15 +2920,15 @@ function WebsiteLanding({
         </Pressable>
       </View>
 
-      <View style={styles.websiteFooter}>
+      <View style={[styles.websiteFooter, theme === 'light' && styles.websiteFooterLight]}>
         <View>
-          <Text style={styles.websiteFooterBrand}>HalalScanner</Text>
-          <Text style={styles.websiteFooterText}>A free, open-data product review companion.</Text>
+          <Text style={[styles.websiteFooterBrand, theme === 'light' && styles.websiteFooterBrandLight]}>HalalScanner</Text>
+          <Text style={[styles.websiteFooterText, theme === 'light' && styles.websiteFooterTextLight]}>A free, open-data product review companion.</Text>
         </View>
         <View style={styles.websiteFooterLinks}>
-          <Pressable onPress={() => onNavigate('submit')}><Text style={styles.websiteFooterLink}>Submit product</Text></Pressable>
-          <Pressable onPress={() => onNavigate('admin')}><Text style={styles.websiteFooterLink}>Admin</Text></Pressable>
-          <Pressable onPress={() => Linking.openURL('https://world.openfoodfacts.org')}><Text style={styles.websiteFooterLink}>Open Food Facts</Text></Pressable>
+          <Pressable onPress={() => onNavigate('submit')}><Text style={[styles.websiteFooterLink, theme === 'light' && styles.websiteFooterLinkLight]}>Submit product</Text></Pressable>
+          <Pressable onPress={() => onNavigate('admin')}><Text style={[styles.websiteFooterLink, theme === 'light' && styles.websiteFooterLinkLight]}>Admin</Text></Pressable>
+          <Pressable onPress={() => Linking.openURL('https://world.openfoodfacts.org')}><Text style={[styles.websiteFooterLink, theme === 'light' && styles.websiteFooterLinkLight]}>Open Food Facts</Text></Pressable>
         </View>
       </View>
     </ScrollView>
@@ -3112,6 +3143,7 @@ const styles = StyleSheet.create({
   percentText: { color: '#70A7FF', fontWeight: '800' },
   statusIcon: { marginLeft: 5 },
   topTitle: { color: colors.text, fontSize: 17, fontWeight: '800' },
+  topTitleLight: { color: '#1A2333' },
   bottomNav: {
     height: screenWidth < 390 ? 68 : 76,
     width: screenWidth < 760 ? screenWidth - (screenWidth < 390 ? 12 : 24) : 680,
@@ -3408,6 +3440,8 @@ const styles = StyleSheet.create({
   webIntro: { color: '#AEB2C1', fontSize: 16, lineHeight: 24, marginTop: -12, marginBottom: 18 },
   submissionSuccess: { backgroundColor: colors.surface, borderRadius: 24, alignItems: 'center', padding: 28 },
   webFormCard: { backgroundColor: colors.surface, borderRadius: 24, padding: Platform.OS === 'web' ? 24 : 18, borderWidth: 1, borderColor: colors.line },
+  webFormCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
+  formLabelLight: { color: '#4F5D6C' },
   webFormGrid: { flexDirection: Platform.OS === 'web' ? 'row' : 'column', flexWrap: 'wrap', gap: 14 },
   webFormField: { flexGrow: 1, flexBasis: Platform.OS === 'web' ? '48%' : '100%', marginBottom: 4 },
   formLabel: { color: '#C6CAD7', fontSize: 14, fontWeight: '800', marginBottom: 7, marginTop: 8 },
@@ -3417,6 +3451,7 @@ const styles = StyleSheet.create({
   submitProductButtonText: { color: colors.background, fontSize: 16, fontWeight: '900' },
   adminLoginScreen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: contentPadding },
   adminLoginCard: { width: '100%', maxWidth: 430, backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1, borderColor: colors.line, padding: 24, alignItems: 'center' },
+  adminLoginCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   adminLogo: { width: 76, height: 76, borderRadius: 38, backgroundColor: '#30291E', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   adminLoginTitle: { color: colors.text, fontSize: 25, fontWeight: '900', textAlign: 'center' },
   adminLoginSubtitle: { color: colors.muted, textAlign: 'center', lineHeight: 22, marginTop: 8, marginBottom: 18 },
@@ -3653,6 +3688,7 @@ const styles = StyleSheet.create({
   websiteHeader: {
     width: '100%',
     maxWidth: 1180,
+    alignSelf: 'center',
     zIndex: 100,
     elevation: 20,
     minHeight: screenWidth < 760 ? 68 : 76,
@@ -3666,11 +3702,14 @@ const styles = StyleSheet.create({
   websiteBrand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   websiteBrandIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   websiteBrandText: { color: colors.text, fontSize: screenWidth < 760 ? 16 : 20, fontWeight: '900' },
+  websiteBrandTextLight: { color: '#172033' },
   websiteNav: { flexDirection: 'row', alignItems: 'center', gap: screenWidth < 760 ? 8 : 24 },
   websiteNavMobileHidden: { display: 'none' },
   websiteNavItem: { paddingVertical: 10 },
   websiteNavText: { color: '#BFC3D0', fontSize: 14, fontWeight: '800' },
+  websiteNavTextLight: { color: '#607080' },
   websiteNavTextActive: { color: colors.gold },
+  websiteNavTextActiveLight: { color: '#8A6515' },
   websiteHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   websiteMobileMenu: {
     position: 'absolute',
@@ -3708,6 +3747,7 @@ const styles = StyleSheet.create({
   websiteLanguageOptionTextActive: { color: '#315F91' },
   websiteAdminLink: { height: 42, borderRadius: 21, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   websiteAdminLinkText: { color: '#C6CAD7', fontSize: 13, fontWeight: '800' },
+  websiteAdminLinkTextLight: { color: '#607080' },
   websiteDownloadButton: { height: 42, borderRadius: 21, backgroundColor: colors.gold, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7 },
   websiteDownloadButtonText: { color: colors.background, fontSize: 13, fontWeight: '900' },
   websiteHero: {
@@ -3727,6 +3767,7 @@ const styles = StyleSheet.create({
   websiteHeroTitle: { color: colors.text, fontSize: screenWidth < 760 ? 44 : 72, lineHeight: screenWidth < 760 ? 50 : 78, fontWeight: '900', marginTop: 20, maxWidth: 620 },
   websiteHeroTitleLight: { color: '#172033' },
   websiteHeroSubtitle: { color: '#B8BCD0', fontSize: screenWidth < 760 ? 17 : 20, lineHeight: screenWidth < 760 ? 26 : 30, marginTop: 18, maxWidth: 560 },
+  websiteHeroSubtitleLight: { color: '#5C6878' },
   websiteHeroActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 26 },
   websitePrimaryCTA: { minWidth: 170, height: 58, borderRadius: 16, backgroundColor: colors.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 14 },
   websiteSecondaryCTA: { minWidth: 170, height: 58, borderRadius: 16, backgroundColor: '#171B28', borderWidth: 1, borderColor: '#343A49', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 14 },
@@ -3734,9 +3775,13 @@ const styles = StyleSheet.create({
   storeButtonLarge: { color: colors.background, fontSize: 17, fontWeight: '900' },
   storeButtonSmallDark: { color: '#BFC3D0', fontSize: 9, fontWeight: '800' },
   storeButtonLargeDark: { color: colors.text, fontSize: 17, fontWeight: '900' },
+  storeButtonSmallLight: { color: '#607080' },
+  storeButtonLargeLight: { color: '#172033' },
+  websiteSecondaryCTALight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   websiteTrustRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 20 },
   websiteTrustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   websiteTrustText: { color: '#C3C6D3', fontSize: 12, fontWeight: '700' },
+  websiteTrustTextLight: { color: '#4F5D6C' },
   websitePhonePreview: {
     width: screenWidth < 760 ? '90%' : 360,
     height: screenWidth < 760 ? 390 : 440,
@@ -3768,31 +3813,41 @@ const styles = StyleSheet.create({
   websiteResultName: { color: colors.text, fontSize: 16, fontWeight: '900', marginTop: 8 },
   websiteResultMeta: { color: colors.muted, fontSize: 11, marginTop: 4 },
   websiteMetrics: { width: '100%', maxWidth: 1180, minHeight: 112, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#252A38', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginHorizontal: 20 },
+  websiteMetricsLight: { borderColor: '#DDE3EA' },
   websiteMetric: { flex: 1, alignItems: 'center', paddingHorizontal: 8 },
   websiteMetricValue: { color: colors.gold, fontSize: 28, fontWeight: '900' },
   websiteMetricLabel: { color: '#AEB2C1', fontSize: 12, textAlign: 'center', marginTop: 4 },
+  websiteMetricLabelLight: { color: '#607080' },
   websiteSection: { width: '100%', maxWidth: 1180, paddingHorizontal: screenWidth < 760 ? 20 : 28, paddingVertical: 72 },
   websiteSectionKicker: { color: colors.gold, fontSize: 12, fontWeight: '900', letterSpacing: 1.4 },
   websiteSectionTitle: { color: colors.text, fontSize: screenWidth < 760 ? 34 : 48, lineHeight: screenWidth < 760 ? 40 : 54, fontWeight: '900', marginTop: 10, maxWidth: 680 },
   websiteSectionTitleLight: { color: '#172033' },
   websiteFeatureGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 28 },
-  websiteFeatureCard: { width: screenWidth < 760 ? '100%' : '23.5%', minWidth: screenWidth < 760 ? undefined : 210, minHeight: 220, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 18 },
+  websiteFeatureCard: { width: screenWidth < 560 ? '100%' : screenWidth < 980 ? '48%' : '23.5%', minHeight: 220, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 18 },
   websiteFeatureCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   websiteFeatureIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#30291E', alignItems: 'center', justifyContent: 'center' },
+  websiteFeatureIconLight: { backgroundColor: '#FFF4CC' },
   websiteFeatureTitle: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 18 },
   websiteFeatureTitleLight: { color: '#172033' },
   websiteFeatureText: { color: '#AEB2C1', fontSize: 14, lineHeight: 21, marginTop: 8 },
   websiteFeatureTextLight: { color: '#66756F' },
   websiteSubmitBanner: { width: '90%', maxWidth: 1124, minHeight: 220, borderRadius: 28, backgroundColor: '#30291E', borderWidth: 1, borderColor: '#5A4A31', padding: screenWidth < 760 ? 24 : 38, flexDirection: screenWidth < 760 ? 'column' : 'row', alignItems: 'center', gap: 24 },
+  websiteSubmitBannerLight: { backgroundColor: '#FFF9EC', borderColor: '#E3C989' },
   websiteSubmitTitle: { color: colors.text, fontSize: screenWidth < 760 ? 32 : 42, fontWeight: '900', marginTop: 8 },
+  websiteSubmitTitleLight: { color: '#172033' },
   websiteSubmitText: { color: '#C1B6A3', fontSize: 16, lineHeight: 24, marginTop: 8, maxWidth: 620 },
+  websiteSubmitTextLight: { color: '#5C6878' },
   websiteSubmitCTA: { minWidth: 190, height: 54, borderRadius: 27, backgroundColor: colors.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 18 },
   websiteSubmitCTAText: { color: colors.background, fontSize: 15, fontWeight: '900' },
   websiteFooter: { width: '100%', maxWidth: 1180, minHeight: 180, marginTop: 56, borderTopWidth: 1, borderTopColor: '#252A38', flexDirection: screenWidth < 760 ? 'column' : 'row', justifyContent: 'space-between', paddingHorizontal: screenWidth < 760 ? 20 : 28, paddingVertical: 34, gap: 24 },
+  websiteFooterLight: { borderTopColor: '#DDE3EA' },
   websiteFooterBrand: { color: colors.text, fontSize: 20, fontWeight: '900' },
+  websiteFooterBrandLight: { color: '#172033' },
   websiteFooterText: { color: '#8D92A4', fontSize: 13, marginTop: 6 },
+  websiteFooterTextLight: { color: '#607080' },
   websiteFooterLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: 18 },
   websiteFooterLink: { color: '#C6CAD7', fontSize: 13, fontWeight: '800' },
+  websiteFooterLinkLight: { color: '#607080' },
   webSearchContent: { width: '100%', maxWidth: 1180, alignSelf: 'center', paddingHorizontal: screenWidth < 760 ? 16 : 28, paddingTop: 28, paddingBottom: 48 },
   webSearchHero: { width: '100%', maxWidth: 900, alignSelf: 'center', alignItems: 'center', paddingVertical: 28 },
   webSearchTitle: { color: colors.text, fontSize: screenWidth < 760 ? 34 : 48, lineHeight: screenWidth < 760 ? 40 : 54, fontWeight: '900', textAlign: 'center', marginTop: 10 },
@@ -3810,7 +3865,7 @@ const styles = StyleSheet.create({
   webSearchResults: { width: '100%', marginTop: 12 },
   webSearchResultsTitle: { color: colors.text, fontSize: 20, fontWeight: '900', marginBottom: 14 },
   webSearchGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  webSearchCard: { width: screenWidth < 760 ? '100%' : '23.5%', minWidth: screenWidth < 760 ? undefined : 220, minHeight: 300, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  webSearchCard: { width: screenWidth < 560 ? '100%' : screenWidth < 980 ? '48%' : '23.5%', minHeight: 300, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 14 },
   webSearchCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   webSearchImage: { height: 155, borderRadius: 14, backgroundColor: '#EEF2F6', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   webSearchImageContent: { width: '100%', height: '100%' },

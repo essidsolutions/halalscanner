@@ -37,4 +37,49 @@ test.describe('W026 responsive web layout', () => {
     await input.fill('5601312180692');
     await page.getByRole('button', { name: 'Search' }).click();
   });
+
+  test('public navbar stays aligned across landing search and submit', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const positions: number[] = [];
+
+    for (const route of ['/', '/#search', '/#submit']) {
+      await page.goto(`http://127.0.0.1:4173${route}`);
+      await page.waitForTimeout(150);
+      const brand = page.getByRole('link', { name: 'HalalScanner home' });
+      await expect(brand).toBeVisible();
+      const box = await brand.boundingBox();
+      expect(box).not.toBeNull();
+      positions.push(Math.round(box!.x));
+    }
+
+    expect(Math.max(...positions) - Math.min(...positions)).toBeLessThanOrEqual(1);
+  });
+
+  test('light theme keeps key public surfaces legible', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const route of ['/', '/#search', '/#submit']) {
+      await page.goto(`http://127.0.0.1:4173${route}`);
+      await page.waitForTimeout(150);
+      let contrast: { brandColor: string | null } = { brandColor: null };
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        await page.locator('[aria-label="Theme"]').first().click();
+        await page.waitForTimeout(250);
+        contrast = await page.evaluate(() => {
+        const brand = document.querySelector('[aria-label="HalalScanner home"]');
+        const brandText = brand
+          ? Array.from(brand.querySelectorAll('*')).find((element) =>
+              element.textContent === 'HalalScanner',
+            ) as HTMLElement | undefined
+          : undefined;
+        return {
+          brandColor: brandText ? getComputedStyle(brandText).color : null,
+        };
+        });
+        if (contrast.brandColor === 'rgb(23, 32, 51)') break;
+      }
+
+      expect(contrast.brandColor).toBe('rgb(23, 32, 51)');
+    }
+  });
 });

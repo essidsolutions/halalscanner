@@ -28,4 +28,4 @@
 | W023 | complete | Privacy inventory, personal clear/export controls, redaction and security preparation documented; legal/compliance review pending | W024 |
 | W024 | complete | Contabo/Caddy deployment and rollback documentation prepared; no VPS/DNS/TLS deployment performed | W025 |
 | W025 | complete | Expo store checklist and localized metadata checklist prepared; signing, screenshots, external builds and submissions remain owner actions | W026 |
-| W026 | complete | Playwright 9/9 pass across 320,390,759,760,768,1024,1440 and public routes; mobile menu and overflow pass | W001 |
+| W026 | complete | Playwright 11/11 pass across 320,390,759,760,768,1024,1440, public route navigation, navbar alignment and light-theme contrast | None |
