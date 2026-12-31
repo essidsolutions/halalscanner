@@ -9,6 +9,7 @@ import {
   Dimensions,
   StyleSheet,
   Platform,
+  useWindowDimensions,
   Text,
   TextInput,
   View,
@@ -2380,7 +2381,12 @@ function WebProductSearch() {
             placeholderTextColor="#8D94A3"
             style={[styles.webSearchInput, theme === 'light' && styles.lightText]}
           />
-          <Pressable style={styles.webSearchButton} onPress={runSearch}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={translate(language, 'search')}
+            style={styles.webSearchButton}
+            onPress={runSearch}
+          >
             <Text style={styles.webSearchButtonText}>{translate(language, 'search')}</Text>
           </Pressable>
         </View>
@@ -2542,7 +2548,10 @@ function WebsiteHeader({
   onLanguageChange: (language: AppLanguage) => void;
 }) {
   const { theme, language } = useAppearance();
+  const { width: viewportWidth } = useWindowDimensions();
+  const compactHeader = viewportWidth < 760;
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navItems: { label: string; tab: Tab }[] = [
     { label: translate(language, 'home'), tab: 'landing' },
     { label: translate(language, 'search'), tab: 'search' },
@@ -2551,14 +2560,20 @@ function WebsiteHeader({
   ];
 
   return (
-    <View style={[styles.websiteHeader, theme === 'light' && styles.websiteHeaderLight]}>
+    <View
+      style={[
+        styles.websiteHeader,
+        compactHeader && styles.websiteHeaderMobile,
+        theme === 'light' && styles.websiteHeaderLight,
+      ]}
+    >
       <Pressable style={styles.websiteBrand} onPress={() => onNavigate('landing')}>
         <View style={styles.websiteBrandIcon}>
           <Ionicons name="shield-checkmark" size={22} color={colors.background} />
         </View>
         <Text style={styles.websiteBrandText}>HalalScanner</Text>
       </Pressable>
-      <View style={[styles.websiteNav, screenWidth < 760 && styles.websiteNavMobileHidden]}>
+      <View style={[styles.websiteNav, compactHeader && styles.websiteNavMobileHidden]}>
         {navItems.map((item) => (
           <Pressable key={item.label} style={styles.websiteNavItem} onPress={() => onNavigate(item.tab)}>
             <Text style={[styles.websiteNavText, item.tab === active && styles.websiteNavTextActive]}>{item.label}</Text>
@@ -2633,18 +2648,86 @@ function WebsiteHeader({
             </View>
           )}
         </View>
-        {screenWidth >= 760 && (
+        {!compactHeader && (
           <Pressable style={styles.websiteAdminLink} onPress={() => onNavigate('admin')}>
           <Text style={styles.websiteAdminLinkText}>{translate(language, 'admin')}</Text>
           </Pressable>
         )}
-        {screenWidth >= 760 && (
+        {!compactHeader && (
           <Pressable style={styles.websiteDownloadButton} onPress={() => onNavigate('landing')}>
           <Ionicons name="download-outline" size={17} color={colors.background} />
           <Text style={styles.websiteDownloadButtonText}>{translate(language, 'downloadApp')}</Text>
           </Pressable>
         )}
+        {compactHeader && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open navigation menu"
+            accessibilityState={{ expanded: mobileMenuOpen }}
+            style={[
+              styles.websiteIconButton,
+              theme === 'light' && styles.websiteIconButtonLight,
+            ]}
+            onPress={() => setMobileMenuOpen((open) => !open)}
+          >
+            <Ionicons
+              name={mobileMenuOpen ? 'close' : 'menu'}
+              size={19}
+              color={theme === 'light' ? '#315F91' : colors.gold}
+            />
+          </Pressable>
+        )}
       </View>
+      {compactHeader && mobileMenuOpen && (
+        <View
+          style={[
+            styles.websiteMobileMenu,
+            theme === 'light' && styles.websiteMobileMenuLight,
+          ]}
+        >
+          {navItems.map((item) => (
+            <Pressable
+              key={`mobile-${item.label}`}
+              accessibilityRole="button"
+              style={[
+                styles.websiteMobileMenuItem,
+                item.tab === active && styles.websiteMobileMenuItemActive,
+              ]}
+              onPress={() => {
+                setMobileMenuOpen(false);
+                onNavigate(item.tab);
+              }}
+            >
+              <Text
+                style={[
+                  styles.websiteMobileMenuText,
+                  theme === 'light' && styles.lightText,
+                  item.tab === active && styles.websiteMobileMenuTextActive,
+                ]}
+              >
+                {item.label}
+              </Text>
+              <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={item.tab === active ? colors.gold : theme === 'light' ? '#607080' : colors.muted}
+              />
+            </Pressable>
+          ))}
+          <Pressable
+            style={styles.websiteMobileMenuItem}
+            onPress={() => {
+              setMobileMenuOpen(false);
+              onNavigate('admin');
+            }}
+          >
+            <Text style={[styles.websiteMobileMenuText, theme === 'light' && styles.lightText]}>
+              {translate(language, 'admin')}
+            </Text>
+            <Ionicons name="chevron-forward" size={16} color={theme === 'light' ? '#607080' : colors.muted} />
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -3569,6 +3652,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  websiteHeaderMobile: { minHeight: 68, paddingHorizontal: 12, position: 'relative', overflow: 'visible' },
   websiteHeaderLight: { backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#DDE3EA' },
   websiteBrand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   websiteBrandIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
@@ -3579,6 +3663,27 @@ const styles = StyleSheet.create({
   websiteNavText: { color: '#BFC3D0', fontSize: 14, fontWeight: '800' },
   websiteNavTextActive: { color: colors.gold },
   websiteHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  websiteMobileMenu: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    top: 64,
+    zIndex: 200,
+    borderRadius: 16,
+    backgroundColor: '#171B28',
+    borderWidth: 1,
+    borderColor: '#343A49',
+    padding: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  websiteMobileMenuLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
+  websiteMobileMenuItem: { minHeight: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
+  websiteMobileMenuItemActive: { backgroundColor: 'rgba(255,212,77,0.12)' },
+  websiteMobileMenuText: { color: '#C6CAD7', fontSize: 14, fontWeight: '800' },
+  websiteMobileMenuTextActive: { color: colors.gold },
   websiteIconButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#171B28', borderWidth: 1, borderColor: '#343A49', alignItems: 'center', justifyContent: 'center' },
   websiteIconButtonLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   websiteLanguageCode: { color: colors.text, fontSize: 11, fontWeight: '900' },

@@ -28,4 +28,4 @@
 | W023 | pending | No privacy/security review | W023 |
 | W024 | pending | No deployment config | W024 |
 | W025 | pending | No store assets/config | W025 |
-| W026 | next | Existing web fixes need automated responsive verification | W026 |
+| W026 | complete | Playwright 9/9 pass across 320,390,759,760,768,1024,1440 and public routes; mobile menu and overflow pass | W001 |
