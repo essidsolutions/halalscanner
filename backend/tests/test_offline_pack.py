@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from cli_pack import build_package
+from cli_pack import build_package, build_delta, verify_package, MARKETS
 
 
 
@@ -24,3 +24,24 @@ def test_build_and_verify_offline_package():
         ).fetchone()
         connection.close()
         assert pork == ("5601312180692", "haram")
+        assert verify_package(output, manifest) is True
+
+
+def test_parameterized_markets_and_delta():
+    with tempfile.TemporaryDirectory() as directory:
+        directory = Path(directory)
+        manifests = []
+        for market in MARKETS:
+            output = directory / f"{market.lower()}.sqlite"
+            manifest = build_package(output, market)
+            manifests.append(manifest)
+            assert manifest["market"] == market
+            assert manifest["compatibility"] == "halalscanner-offline-v1"
+            assert verify_package(output, manifest) is True
+
+        delta = build_delta(
+            directory / "pt-v2.sqlite",
+            manifests[0],
+            "PT",
+        )
+        assert delta["schema"] == "halalscanner-offline-delta-v1"
