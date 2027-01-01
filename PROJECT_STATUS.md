@@ -35,3 +35,4 @@
 | W030 | complete | Dark and light theme setting cards include dedicated moon/sun icons; 41 Vitest and 11 Playwright checks pass | None |
 | W031 | complete | Compare uses persisted scan history, static demo products removed, clear-selection preserves history and history has explicit clear control; 41 Vitest and 11 Playwright checks pass | None |
 | W032 | complete | Settings includes a Data Sources page for Open Facts databases, UPCitemdb, local rules/cache and optional API; 41 Vitest and 11 Playwright checks pass | None |
+| W033 | complete | Compare selection cards have stronger selected, status, brand and barcode hierarchy; 41 Vitest and 11 Playwright checks pass | None |

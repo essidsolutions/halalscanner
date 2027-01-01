@@ -1067,7 +1067,15 @@ function CompareScreen() {
             return (
               <Pressable
                 key={product.barcode}
-                style={[styles.productTile, active && styles.productTileActive]}
+                accessibilityRole="checkbox"
+                accessibilityLabel={`Select ${product.name} for comparison`}
+                accessibilityState={{ checked: active }}
+                style={[
+                  styles.productTile,
+                  lightTheme && styles.productTileLight,
+                  active && styles.productTileActive,
+                  active && lightTheme && styles.productTileActiveLight,
+                ]}
                 onPress={() => toggle(product.barcode)}
               >
                 <View style={[styles.productImagePlaceholder, lightTheme && styles.productImagePlaceholderLight]}>
@@ -1078,13 +1086,34 @@ function CompareScreen() {
                     </Text>
                   </View>
                   {active && (
-                    <View style={styles.tileCheck}>
-                      <Ionicons name="checkmark" size={18} color={colors.background} />
+                    <View style={[styles.tileCheck, lightTheme && styles.tileCheckLight]}>
+                      <Ionicons name="checkmark" size={18} color={lightTheme ? '#FFFFFF' : colors.background} />
                     </View>
                   )}
                 </View>
-                <Text style={[styles.productTileName, lightTheme && styles.lightText]}>{product.name}</Text>
-                <Text style={[styles.productTileBrand, lightTheme && styles.lightMutedText]}>{product.brand}</Text>
+                <View style={styles.productTileBody}>
+                  <Text style={[styles.productTileName, lightTheme && styles.lightText]} numberOfLines={2}>
+                    {product.name}
+                  </Text>
+                  <Text style={[styles.productTileBrand, lightTheme && styles.lightMutedText]} numberOfLines={1}>
+                    {product.brand || 'Unknown brand'}
+                  </Text>
+                  <View style={styles.productTileMetaRow}>
+                    <View style={[styles.productBarcodeIcon, lightTheme && styles.productBarcodeIconLight]}>
+                      <Ionicons name="barcode-outline" size={16} color={lightTheme ? '#607080' : colors.muted} />
+                    </View>
+                    <Text style={[styles.productTileBarcode, lightTheme && styles.lightMutedText]} numberOfLines={1}>
+                      {product.barcode}
+                    </Text>
+                  </View>
+                </View>
+                {active && (
+                  <View style={[styles.productSelectedStripe, lightTheme && styles.productSelectedStripeLight]}>
+                    <Text style={[styles.productSelectedText, lightTheme && styles.productSelectedTextLight]}>
+                      Selected
+                    </Text>
+                  </View>
+                )}
               </Pressable>
             );
           })}
@@ -3566,15 +3595,27 @@ const styles = StyleSheet.create({
   compareHint: { color: '#B1B4C3', fontSize: 15, lineHeight: 21, maxWidth: 250, marginTop: 6 },
   compareCount: { color: colors.text, fontSize: 34, fontWeight: '900', marginLeft: 'auto' },
   compareCountLabel: { color: '#B1B4C3', fontSize: 15, marginLeft: 4, marginTop: 13 },
-  productGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 16 },
-  productTile: { width: compactLayout ? '100%' : '48%', borderRadius: 20, backgroundColor: 'transparent' },
-  productTileActive: { opacity: 0.72 },
-  productImagePlaceholder: { height: compactLayout ? 190 : 145, borderRadius: 22, backgroundColor: '#D4D6D6', alignItems: 'center', justifyContent: 'center' },
+  productGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  productTile: { width: screenWidth < 560 ? '100%' : '48%', minHeight: 270, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, overflow: 'hidden' },
+  productTileLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA', shadowColor: '#8797A8', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
+  productTileActive: { borderWidth: 2, borderColor: colors.gold, backgroundColor: '#232839' },
+  productTileActiveLight: { borderWidth: 2, borderColor: '#315F91', backgroundColor: '#F7FAFD' },
+  productImagePlaceholder: { height: compactLayout ? 150 : 145, margin: 8, borderRadius: 16, backgroundColor: '#D4D6D6', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   productImagePlaceholderLight: { backgroundColor: '#EEF2F6', borderWidth: 1, borderColor: '#DDE3EA' },
-  tileStatus: { position: 'absolute', top: 10, left: 10, backgroundColor: '#1D2230', borderWidth: 0 },
+  tileStatus: { position: 'absolute', top: 9, left: 9, maxWidth: '72%', backgroundColor: '#1D2230', borderWidth: 0 },
   tileCheck: { position: 'absolute', right: 12, top: 12, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
-  productTileName: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 10 },
-  productTileBrand: { color: '#AEB2C1', fontSize: 15, marginTop: 4 },
+  tileCheckLight: { backgroundColor: '#315F91' },
+  productTileBody: { flex: 1, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 12 },
+  productTileName: { color: colors.text, fontSize: 17, lineHeight: 22, fontWeight: '900', minHeight: 44 },
+  productTileBrand: { color: '#AEB2C1', fontSize: 14, marginTop: 3 },
+  productTileMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 10 },
+  productBarcodeIcon: { width: 28, height: 28, borderRadius: 9, backgroundColor: '#242938', alignItems: 'center', justifyContent: 'center' },
+  productBarcodeIconLight: { backgroundColor: '#EDF1F5' },
+  productTileBarcode: { color: colors.muted, flex: 1, fontSize: 12, fontVariant: ['tabular-nums'] as never },
+  productSelectedStripe: { height: 34, backgroundColor: '#30291E', alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: '#65502E' },
+  productSelectedStripeLight: { backgroundColor: '#EEF5FC', borderTopColor: '#C8D9EA' },
+  productSelectedText: { color: colors.gold, fontSize: 12, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.8 },
+  productSelectedTextLight: { color: '#315F91' },
   compareSelectedButton: {
     height: 58,
     borderRadius: 29,
