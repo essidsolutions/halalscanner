@@ -34,3 +34,4 @@
 | W029 | complete | Settings redesign: grouped preferences, live counts, colored icons, profile/support cards and local privacy controls; 41 Vitest, 11 Playwright and Expo web export pass | None |
 | W030 | complete | Dark and light theme setting cards include dedicated moon/sun icons; 41 Vitest and 11 Playwright checks pass | None |
 | W031 | complete | Compare uses persisted scan history, static demo products removed, clear-selection preserves history and history has explicit clear control; 41 Vitest and 11 Playwright checks pass | None |
+| W032 | complete | Settings includes a Data Sources page for Open Facts databases, UPCitemdb, local rules/cache and optional API; 41 Vitest and 11 Playwright checks pass | None |

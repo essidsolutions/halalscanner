@@ -2065,7 +2065,7 @@ function SettingsScreen({
   onThemeChange: (theme: AppTheme) => void;
   onLanguageChange: (language: AppLanguage) => void;
 }) {
-  type SettingsView = 'main' | 'shopping' | 'offline' | 'allergies' | 'privacy' | 'feedback' | 'theme' | 'language';
+  type SettingsView = 'main' | 'shopping' | 'offline' | 'allergies' | 'privacy' | 'feedback' | 'theme' | 'language' | 'sources';
   const [view, setView] = useState<SettingsView>('main');
   const [shopping, setShopping] = useState<ShoppingItem[]>([]);
   const [shoppingName, setShoppingName] = useState('');
@@ -2348,6 +2348,104 @@ function SettingsScreen({
     );
   }
 
+  if (view === 'sources') {
+    const sources = [
+      {
+        name: 'Open Food Facts',
+        description: 'Food, ingredients, nutrition and product packaging data.',
+        url: 'https://world.openfoodfacts.org',
+        icon: 'nutrition',
+        color: '#55D6A8',
+      },
+      {
+        name: 'Open Products Facts',
+        description: 'General product identity and metadata.',
+        url: 'https://world.openproductsfacts.org',
+        icon: 'cube',
+        color: '#70A7FF',
+      },
+      {
+        name: 'Open Beauty Facts',
+        description: 'Cosmetic and beauty product ingredient records.',
+        url: 'https://world.openbeautyfacts.org',
+        icon: 'sparkles',
+        color: '#A98BE3',
+      },
+      {
+        name: 'Open Pet Food Facts',
+        description: 'Pet food ingredient and nutrition records.',
+        url: 'https://world.openpetfoodfacts.org',
+        icon: 'paw',
+        color: '#F08A6A',
+      },
+      {
+        name: 'UPCitemdb',
+        description: 'Metadata fallback used only when name or brand information is available.',
+        url: 'https://www.upcitemdb.com',
+        icon: 'barcode',
+        color: '#A88A38',
+      },
+      {
+        name: 'HalalScanner local rules',
+        description: 'Hardcoded pork, alcohol, blood and doubtful-ingredient safeguards.',
+        url: '',
+        icon: 'shield-checkmark',
+        color: '#315F91',
+      },
+      {
+        name: 'Local device database',
+        description: 'Saved scan history, watchlists, offline cache and administrator entries.',
+        url: '',
+        icon: 'phone-portrait',
+        color: '#72E3C1',
+      },
+      {
+        name: 'Optional configured API',
+        description: 'A shared server catalog when EXPO_PUBLIC_API_BASE_URL is configured; otherwise this source is unavailable.',
+        url: '',
+        icon: 'cloud',
+        color: '#315F91',
+      },
+    ];
+
+    return (
+      <ScrollView contentContainerStyle={[styles.settingsContent, theme === 'light' && styles.settingsContentLight]}>
+        {settingsHeader('Data sources')}
+        <Text style={[styles.settingsSubDescription, theme === 'light' && styles.lightMutedText]}>
+          Product identity and ingredient evidence come from the sources below. A database match does not replace certification or complete ingredient verification.
+        </Text>
+        <View style={styles.dataSourceList}>
+          {sources.map((source) => (
+            <View
+              key={source.name}
+              style={[styles.dataSourceCard, theme === 'light' && styles.dataSourceCardLight]}
+            >
+              <View style={[styles.dataSourceIcon, { backgroundColor: `${source.color}20`, borderColor: `${source.color}55` }]}>
+                <Ionicons name={source.icon as keyof typeof Ionicons.glyphMap} size={22} color={source.color} />
+              </View>
+              <View style={styles.settingTextWrap}>
+                <Text style={[styles.settingTitle, theme === 'light' && styles.settingTitleLight]}>{source.name}</Text>
+                <Text style={[styles.settingSubtitle, theme === 'light' && styles.settingSubtitleLight]}>{source.description}</Text>
+              </View>
+              {source.url ? (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`Open ${source.name}`}
+                  hitSlop={8}
+                  onPress={() => Linking.openURL(source.url)}
+                >
+                  <Ionicons name="open-outline" size={21} color={theme === 'light' ? '#607080' : colors.muted} />
+                </Pressable>
+              ) : (
+                <Ionicons name="lock-closed-outline" size={20} color={theme === 'light' ? '#607080' : colors.muted} />
+              )}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    );
+  }
+
   if (view === 'privacy') {
     return (
       <ScrollView contentContainerStyle={[styles.settingsContent, theme === 'light' && styles.settingsContentLight]}>
@@ -2488,6 +2586,13 @@ function SettingsScreen({
       <View style={styles.settingsGroup}>
         <SettingRow icon="phone-portrait" title={translate(language, 'compatibility')} subtitle="iPhone, iPad and Android" color="#70A7FF" />
         <SettingRow icon="person" title={translate(language, 'developer')} subtitle="Essid Solutions" color="#A98BE3" />
+        <SettingRow
+          icon="server"
+          title="Data sources"
+          subtitle="Open databases and local rules"
+          color="#55D6A8"
+          onPress={() => setView('sources')}
+        />
         <SettingRow icon="hand-left" title={translate(language, 'privacyPolicy')} subtitle="View privacy details" color="#55D6A8" onPress={() => setView('privacy')} />
         <SettingRow icon="pricetag" title="Version" subtitle="1.2.3" color="#A88A38" />
         <SettingRow icon="lock-closed" title={translate(language, 'subscription')} subtitle={translate(language, 'free')} color="#F08A6A" />
@@ -3852,6 +3957,10 @@ const styles = StyleSheet.create({
   offlineDescription: { color: colors.muted, lineHeight: 22, textAlign: 'center', marginTop: 10 },
   privacyCard: { backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1, borderColor: colors.line, padding: 18 },
   privacyCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
+  dataSourceList: { gap: 8 },
+  dataSourceCard: { minHeight: 82, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  dataSourceCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
+  dataSourceIcon: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   privacyIconTile: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#23483D', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 4 },
   privacyIconTileLight: { backgroundColor: '#E8F6F1', borderWidth: 1, borderColor: '#C4E5DA' },
   privacyHeading: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 12 },

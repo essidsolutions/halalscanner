@@ -29,3 +29,4 @@
 | 25 | Settings page UX | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
 | 26 | Theme setting icons | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
 | 27 | Compare and scan history | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
+| 28 | Settings data sources | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
