@@ -32,6 +32,10 @@ describe('W005 multilingual conformance', () => {
     expect(evaluateRuleEngine('').status).toBe('unknown');
   });
 
+  it('marks plain water halal', () => {
+    expect(evaluateRuleEngine('mineral water').status).toBe('halal');
+  });
+
   it('marks unsupported text doubtful', () => {
     expect(evaluateRuleEngine('unreadable proprietary blend').status).toBe('doubtful');
   });

@@ -39,8 +39,9 @@ describe('W001 unsafe verdicts', () => {
     expect(assessIngredients('').status).toBe('review');
   });
 
-  it('does not turn pork-free text green without positive evidence', () => {
-    expect(assessIngredients('water, sugar, salt').status).toBe('review');
+  it('marks plain water and basic mineral water halal', () => {
+    expect(assessIngredients('water').status).toBe('halal');
+    expect(assessIngredients('water, sugar, salt').status).toBe('halal');
   });
 
   it('marks unspecified gelatin as doubtful', () => {

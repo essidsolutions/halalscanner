@@ -30,3 +30,4 @@
 | W025 | complete | Expo store checklist and localized metadata checklist prepared; signing, screenshots, external builds and submissions remain owner actions | W026 |
 | W026 | complete | Playwright 11/11 pass across 320,390,759,760,768,1024,1440, public route navigation, navbar alignment and light-theme contrast | None |
 | W027 | complete | Live Umm al-Qura Ramadan/Eid/Hijri date calculations; location-aware prayer times with minute refresh; 40 Vitest and 11 Playwright checks pass | None |
+| W028 | complete | Plain drinking/mineral water resolves Halal; ambiguous additives remain review; 41 Vitest, 14 targeted backend and 11 Playwright checks pass | None |

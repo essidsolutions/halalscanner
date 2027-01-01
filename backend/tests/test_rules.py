@@ -20,3 +20,8 @@ def test_server_negation_and_review_terms():
     assert evaluate('pork-free')['status'] == 'doubtful'
     assert evaluate('E471')['status'] == 'doubtful'
     assert evaluate('')['status'] == 'unknown'
+
+
+def test_server_plain_water_is_halal():
+    assert evaluate('plain water')['status'] == 'halal'
+    assert evaluate('mineral water')['status'] == 'halal'

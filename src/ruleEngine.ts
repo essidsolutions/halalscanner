@@ -1,6 +1,6 @@
 import rules from './rules.v1.json';
 
-type RuleStatus = 'haram' | 'doubtful' | 'unknown';
+type RuleStatus = 'halal' | 'haram' | 'doubtful' | 'unknown';
 
 export type RuleEvaluation = {
   status: RuleStatus;
@@ -53,6 +53,34 @@ export function evaluateRuleEngine(
         reason: 'Explicit verified pork product name',
       };
     }
+  }
+
+  const plainWaterTerms = [
+    'plain water',
+    'drinking water',
+    'mineral water',
+    'spring water',
+    'sparkling water',
+    'carbonated water',
+    'eau',
+    'agua',
+    'wasser',
+    'ماء',
+  ];
+  if (
+    plainWaterTerms.some((term) => normalized.includes(normalize(term)))
+    && !rules.review_terms.some((rule) =>
+      rule.terms.some((term) => normalized.includes(normalize(term))),
+    )
+  ) {
+    return {
+      status: 'halal',
+      ruleVersion: rules.rule_version,
+      ruleIds: ['SAFE-PLAIN-WATER'],
+      matchedTerms: ['water'],
+      certainty: 'high',
+      reason: 'Plain water without haram or ambiguous additives',
+    };
   }
 
   if (

@@ -56,6 +56,16 @@ export function classifyProductEvidence(
     };
   }
 
+  if (hardcoded.status === 'halal') {
+    return {
+      status: 'halal',
+      reasons: hardcoded.reasons,
+      matchedTerms: hardcoded.matchedTerms,
+      certainty: 'high',
+      explanation: hardcoded.explanation,
+    };
+  }
+
   if (!input.ingredients?.trim()) {
     return {
       status: 'unknown',

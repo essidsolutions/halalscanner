@@ -130,6 +130,12 @@ export function assessIngredients(text: string) {
       reasons: shared.reasons,
     };
   }
+  if (shared.status === 'halal') {
+    return {
+      status: 'halal' as const,
+      reasons: shared.reasons,
+    };
+  }
   if (!text.trim()) {
     return {
       status: 'review' as const,
@@ -484,6 +490,8 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
     const status: HalalStatus =
       hardcoded.status === 'haram'
         ? 'haram'
+        : hardcoded.status === 'halal'
+          ? 'halal'
         : apiStatus === 'certified'
           ? 'certified'
           : apiStatus === 'doubtful'
@@ -503,16 +511,24 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       status,
       reasons: hardcoded.status === 'haram'
         ? hardcoded.reasons
-        : apiResult.data.reasons,
+        : hardcoded.status === 'halal'
+          ? hardcoded.reasons
+          : apiResult.data.reasons,
       explanation: hardcoded.status === 'haram'
         ? hardcoded.explanation
-        : apiResult.data.reasons.join('. '),
+        : hardcoded.status === 'halal'
+          ? hardcoded.explanation
+          : apiResult.data.reasons.join('. '),
       explanations: hardcoded.status === 'haram'
         ? hardcoded.explanations
+        : hardcoded.status === 'halal'
+          ? hardcoded.explanations
         : undefined,
       matchedTerms: hardcoded.matchedTerms,
       certainty: hardcoded.status === 'haram'
         ? 'verified'
+        : hardcoded.status === 'halal'
+          ? 'high'
         : 'review',
       nutrition: {},
     };
@@ -529,6 +545,8 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
     const status: HalalStatus =
       hardcoded.status === 'haram'
         ? 'haram'
+        : hardcoded.status === 'halal'
+          ? 'halal'
         : 'review';
     return {
       barcode,
@@ -567,7 +585,11 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       name: localProduct.name,
       brand: localProduct.brand,
       ingredients: localProduct.ingredients,
-      status: hardcoded.status === 'haram' ? 'haram' : 'review',
+      status: hardcoded.status === 'haram'
+        ? 'haram'
+        : hardcoded.status === 'halal'
+          ? 'halal'
+          : 'review',
       source: 'Admin database',
     });
     return {
@@ -578,7 +600,11 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       imageUrl: localProduct.imageUrl,
       labels: [],
       sourcesChecked: ['Admin database'],
-      status: hardcoded.status === 'haram' ? 'haram' : 'review',
+      status: hardcoded.status === 'haram'
+        ? 'haram'
+        : hardcoded.status === 'halal'
+          ? 'halal'
+          : 'review',
       reasons: hardcoded.status === 'haram'
         ? hardcoded.reasons
         : localProduct.status === 'review'
@@ -610,7 +636,11 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       name: cachedProduct.name,
       brand: cachedProduct.brand,
       ingredients: cachedProduct.ingredients,
-      status: hardcoded.status === 'haram' ? 'haram' : 'review',
+      status: hardcoded.status === 'haram'
+        ? 'haram'
+        : hardcoded.status === 'halal'
+          ? 'halal'
+          : 'review',
       source: 'Offline cache',
     });
     return {
@@ -621,7 +651,11 @@ export async function lookupBarcode(barcode: string): Promise<ProductResult> {
       imageUrl: cachedProduct.imageUrl,
       labels: [],
       sourcesChecked: ['Offline cache'],
-      status: hardcoded.status === 'haram' ? 'haram' : 'review',
+      status: hardcoded.status === 'haram'
+        ? 'haram'
+        : hardcoded.status === 'halal'
+          ? 'halal'
+          : 'review',
       reasons: hardcoded.status === 'haram'
         ? hardcoded.reasons
         : ['Loaded from the offline cache', 'Network data was not required'],

@@ -153,6 +153,71 @@ export function normalizeRuleText(text: string) {
     .trim();
 }
 
+export function isPlainWaterEvidence(
+    name?: string,
+    brands?: string[],
+    ingredients?: string,
+) {
+    const searchable = normalizeRuleText(
+      [name || '', (brands || []).join(' '), ingredients || ''].join(' '),
+    );
+    const waterTerms = [
+      'water',
+      'drinking water',
+      'mineral water',
+      'spring water',
+      'sparkling water',
+      'carbonated water',
+      'eau',
+      'agua',
+      'wasser',
+      'mineralwasser',
+      'water',
+      'ماء',
+    ];
+    const isWater = waterTerms.some((term) => searchable.includes(normalizeRuleText(term)));
+    if (!isWater) return false;
+
+    const ingredientText = normalizeRuleText(ingredients || '');
+    if (!ingredientText) {
+      return /^(mineral|spring|sparkling|carbonated|drinking|bottled|natural)\s+water$|^water$|eau|agua|wasser|ماء/.test(searchable);
+    }
+
+    const allowed = new Set([
+      'water',
+      'drinking water',
+      'mineral water',
+      'spring water',
+      'sparkling water',
+      'carbonated water',
+      'carbon dioxide',
+      'carbonic acid',
+      'mineral',
+      'minerals',
+      'salt',
+      'sodium chloride',
+      'eau',
+      'agua',
+      'wasser',
+      'minerales',
+      'mineraux',
+      'ماء',
+    ]);
+    const pieces = ingredientText
+      .replace(/<[^>]+>/g, '')
+      .split(/[,;]+/)
+      .map((piece) => piece.trim())
+      .filter(Boolean);
+    return pieces.length > 0
+      && pieces.every((piece) =>
+        [...allowed].some((term) =>
+          piece === term
+          || piece.startsWith(`${term} `)
+          || piece.endsWith(` ${term}`),
+        ),
+      );
+}
+
 export function findHardcodedProductRule(
   barcode?: string,
   name?: string,
@@ -248,6 +313,26 @@ export function classifyWithHardcodedDatabase(
         certainty: 'review',
       };
     }
+  }
+
+  if (isPlainWaterEvidence(name, brands, ingredients)) {
+    return {
+      status: 'halal',
+      reasons: [
+        'Plain drinking water or mineral water without doubtful additives',
+        'No haram or source-ambiguous ingredient detected',
+      ],
+      explanation: 'Plain water and its ordinary mineral/carbonation components do not contain a prohibited ingredient.',
+      explanations: {
+        en: 'Plain water and its ordinary mineral/carbonation components do not contain a prohibited ingredient.',
+        ar: 'المياه العادية ومكوناتها المعدنية المعتادة لا تحتوي على مكوّن محرم.',
+        fr: 'L’eau ordinaire et ses composants minéraux ou gazeux ordinaires ne contiennent aucun ingrédient interdit.',
+        pt: 'Água comum e seus componentes minerais ou gaseificados não contêm ingrediente Haram.',
+        de: 'Gewöhnliches Wasser und die üblichen Mineral- oder Kohlensäurebestandteile enthalten keine verbotenen Zutaten.',
+      },
+      matchedTerms: ['water'],
+      certainty: 'high',
+    };
   }
 
   return {

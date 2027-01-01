@@ -44,6 +44,28 @@ def evaluate(text: str, barcode: str | None = None, rules: dict | None = None) -
                 "reason": "Explicit verified pork product name",
             }
 
+    plain_water_terms = [
+        "plain water", "drinking water", "mineral water", "spring water",
+        "sparkling water", "carbonated water", "eau", "agua", "wasser", "ماء",
+    ]
+    review_match = any(
+        normalize(term) in normalized
+        for rule in rule_set["review_terms"]
+        for term in rule["terms"]
+    )
+    if (
+        any(normalize(term) in normalized for term in plain_water_terms)
+        and not review_match
+    ):
+        return {
+            "status": "halal",
+            "rule_version": rule_set["rule_version"],
+            "rule_ids": ["SAFE-PLAIN-WATER"],
+            "matched_terms": ["water"],
+            "certainty": "high",
+            "reason": "Plain water without haram or ambiguous additives",
+        }
+
     negated = any(normalize(phrase) in normalized for phrase in rule_set["negation_phrases"])
     if negated:
         return {
