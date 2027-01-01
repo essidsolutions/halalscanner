@@ -73,6 +73,7 @@ import {
   saveDatabaseMetadata,
   clearPersonalHistory,
   exportPersonalData,
+  clearScanHistory,
   AdminActivity,
   GlobalDatabaseMetadata,
   AppTheme,
@@ -814,50 +815,17 @@ function ScanScreen() {
   );
 }
 
-const sampleProducts = [
-  {
-    name: 'Sour Mini Mix',
-    brand: 'Vidal',
-    status: 'haram' as const,
-    nutrition: { calories: 368, sugar: 61, fat: 1.6, protein: 3.2 },
-    alcohol: 'Alcohol content unavailable',
-  },
-  {
-    name: 'Naturall sour fruit mix',
-    brand: 'Vidal',
-    status: 'halal' as const,
-    nutrition: { calories: 342, sugar: 59, fat: 0.2, protein: 0.4 },
-    alcohol: 'Alcohol content unavailable',
-  },
-  {
-    name: 'Mini Mix',
-    brand: 'Vidal',
-    status: 'review' as const,
-    nutrition: { calories: 360, sugar: 58, fat: 1.2, protein: 2.1 },
-    alcohol: 'Alcohol content unavailable',
-  },
-  {
-    name: 'mega jelly mix',
-    brand: 'Vidal Golosinas',
-    status: 'haram' as const,
-    nutrition: { calories: 338, sugar: 63, fat: 0.1, protein: 4.1 },
-    alcohol: 'Alcohol content unavailable',
-  },
-  {
-    name: 'Fini Jelly Worms',
-    brand: 'Fini',
-    status: 'review' as const,
-    nutrition: { calories: 350, sugar: 55, fat: 0.3, protein: 5.8 },
-    alcohol: 'Alcohol content unavailable',
-  },
-];
-
 function CompareScreen() {
   const { theme, language } = useAppearance();
   const lightTheme = theme === 'light';
   const [selected, setSelected] = useState<string[]>([]);
+  const [history, setHistory] = useState<ScanHistoryItem[]>([]);
   const [view, setView] = useState<'select' | 'comparison' | 'details'>('select');
   const [detailIndex, setDetailIndex] = useState(0);
+
+  useEffect(() => {
+    getScanHistory().then(setHistory);
+  }, []);
 
   const clearCompare = () => {
     setSelected([]);
@@ -875,7 +843,17 @@ function CompareScreen() {
     );
   };
 
-  const selectedProducts = sampleProducts.filter((product) => selected.includes(product.name));
+  const compareProducts = history.slice(0, 20).map((item) => ({
+    name: item.name,
+    brand: item.brand,
+    barcode: item.barcode,
+    status: item.status,
+    nutrition: { calories: 0, sugar: 0, fat: 0, protein: 0 },
+    alcohol: 'Nutrition details unavailable',
+  }));
+  const selectedProducts = compareProducts.filter((product) =>
+    selected.includes(product.barcode),
+  );
 
   if (view === 'comparison' && selectedProducts.length === 2) {
     const maxCalories = Math.max(...selectedProducts.map((product) => product.nutrition.calories));
@@ -1069,15 +1047,28 @@ function CompareScreen() {
           </View>
         </View>
 
+        {compareProducts.length === 0 ? (
+          <View style={[styles.emptyWatchlist, lightTheme && styles.lightScreen]}>
+            <View style={styles.emptyIcon}>
+              <Ionicons name="git-compare-outline" size={58} color={colors.gold} />
+            </View>
+            <Text style={[styles.emptyTitle, lightTheme && styles.lightText]}>
+              No scan history yet
+            </Text>
+            <Text style={[styles.emptyText, lightTheme && styles.lightMutedText]}>
+              Scan products first, then select two saved scans to compare.
+            </Text>
+          </View>
+        ) : (
         <View style={styles.productGrid}>
-          {sampleProducts.map((product) => {
-            const active = selected.includes(product.name);
+          {compareProducts.map((product) => {
+            const active = selected.includes(product.barcode);
             const config = statusConfig[product.status];
             return (
               <Pressable
-                key={product.name}
+                key={product.barcode}
                 style={[styles.productTile, active && styles.productTileActive]}
-                onPress={() => toggle(product.name)}
+                onPress={() => toggle(product.barcode)}
               >
                 <View style={[styles.productImagePlaceholder, lightTheme && styles.productImagePlaceholderLight]}>
                   <MaterialCommunityIcons name="package-variant" size={52} color="#787E91" />
@@ -1098,6 +1089,7 @@ function CompareScreen() {
             );
           })}
         </View>
+        )}
       </ScrollView>
 
       <View style={styles.fixedCompareActions}>
@@ -1159,6 +1151,11 @@ function WatchlistScreen() {
     setItems(next);
   };
 
+  const clearHistory = async () => {
+    await clearScanHistory();
+    setHistory([]);
+  };
+
   return (
     <ScrollView
       style={lightTheme ? styles.lightScreen : undefined}
@@ -1216,7 +1213,18 @@ function WatchlistScreen() {
       </Text>
       {history.length > 0 && (
         <View style={styles.historySection}>
-          <Text style={[styles.historyTitle, lightTheme && styles.lightText]}>{translate(language, 'recentScans')}</Text>
+          <View style={styles.historyHeader}>
+            <Text style={[styles.historyTitle, lightTheme && styles.lightText]}>{translate(language, 'recentScans')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear scan history"
+              style={styles.historyClearButton}
+              onPress={clearHistory}
+            >
+              <Ionicons name="trash-outline" size={17} color="#FF7A86" />
+              <Text style={styles.historyClearText}>{translate(language, 'clear')}</Text>
+            </Pressable>
+          </View>
           {history.slice(0, 10).map((item) => (
             <View key={`${item.barcode}-${item.scannedAt}`} style={[styles.historyRow, lightTheme && styles.historyRowLight]}>
               <Ionicons name="time-outline" size={18} color={colors.muted} />
@@ -2370,11 +2378,11 @@ function SettingsScreen({
               await clearPersonalHistory();
               setShopping([]);
               setAllergySettings({ allergens: [] });
-              Alert.alert('Personal history cleared', 'Watchlist, shopping list, allergies and scan history were cleared.');
+              Alert.alert('Personal preferences cleared', 'Watchlist, shopping list and allergens were cleared. Saved scan history was preserved.');
             }}
           >
             <Ionicons name="trash-outline" size={20} color="#FF7A86" />
-            <Text style={[styles.settingsActionText, styles.settingsActionDangerText]}>Clear personal history</Text>
+            <Text style={[styles.settingsActionText, styles.settingsActionDangerText]}>Clear personal preferences</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -3580,7 +3588,10 @@ const styles = StyleSheet.create({
   watchlistItemBrand: { color: colors.muted, marginTop: 4, fontSize: 12 },
   watchlistItemStatus: { marginTop: 6, fontWeight: '900' },
   historySection: { marginTop: 24 },
-  historyTitle: { color: colors.text, fontSize: 20, fontWeight: '900', marginBottom: 10 },
+  historyHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 },
+  historyTitle: { color: colors.text, fontSize: 20, fontWeight: '900' },
+  historyClearButton: { height: 38, borderRadius: 19, paddingHorizontal: 12, borderWidth: 1, borderColor: '#71313B', backgroundColor: '#47222A', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  historyClearText: { color: '#FF8A96', fontSize: 12, fontWeight: '900' },
   historyRow: { minHeight: 68, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, marginBottom: 8 },
   historyRowLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   historyName: { color: colors.text, fontWeight: '800' },

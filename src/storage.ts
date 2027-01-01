@@ -181,11 +181,14 @@ export async function saveOfflineCache(products: ManagedProduct[]) {
 
 export async function clearPersonalHistory() {
   await Promise.all([
-    AsyncStorage.removeItem(HISTORY_KEY),
     AsyncStorage.removeItem(WATCHLIST_KEY),
     AsyncStorage.removeItem(SHOPPING_KEY),
     AsyncStorage.removeItem(ALLERGY_KEY),
   ]);
+}
+
+export async function clearScanHistory() {
+  await AsyncStorage.removeItem(HISTORY_KEY);
 }
 
 export async function exportPersonalData(): Promise<string> {

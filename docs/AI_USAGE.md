@@ -28,3 +28,4 @@
 | 24 | Plain water classification | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; Expo Doctor 20/20; web export pass; Vitest 41/41; backend 14/14; Playwright 11/11 | PASS |
 | 25 | Settings page UX | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
 | 26 | Theme setting icons | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
+| 27 | Compare and scan history | 2027-01-01 | Copilot CLI default | unavailable | unavailable | unavailable | TypeScript pass; web export pass; Vitest 41/41; Playwright 11/11 | PASS |
