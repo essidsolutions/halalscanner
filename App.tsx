@@ -71,6 +71,8 @@ import {
   saveAdminActivity,
   getDatabaseMetadata,
   saveDatabaseMetadata,
+  clearPersonalHistory,
+  exportPersonalData,
   AdminActivity,
   GlobalDatabaseMetadata,
   AppTheme,
@@ -2108,13 +2110,13 @@ function SettingsScreen({
   };
 
   const menuItems = [
-    ['color-palette', translate(language, 'appearance'), theme === 'light' ? translate(language, 'light') : translate(language, 'dark')],
-    ['language', translate(language, 'language'), language === 'en' ? 'English' : language === 'ar' ? 'Arabic' : language === 'fr' ? 'French' : language === 'pt' ? 'Portuguese' : 'German'],
-    ['cart', translate(language, 'shopping'), translate(language, 'shopping')],
-    ['download', translate(language, 'offline'), translate(language, 'offline')],
-    ['flower', translate(language, 'allergens'), translate(language, 'allergens')],
-    ['notifications', translate(language, 'notifications'), notificationEnabled ? 'Enabled' : translate(language, 'notifications')],
-  ];
+    ['color-palette', translate(language, 'appearance'), theme === 'light' ? translate(language, 'light') : translate(language, 'dark'), '#A88A38'],
+    ['language', translate(language, 'language'), language === 'en' ? 'English' : language === 'ar' ? 'Arabic' : language === 'fr' ? 'French' : language === 'pt' ? 'Portuguese' : 'German', '#315F91'],
+    ['cart', translate(language, 'shopping'), `${shopping.length} item${shopping.length === 1 ? '' : 's'}`, '#F08A6A'],
+    ['download', translate(language, 'offline'), `${offlineCache.length} cached`, '#70A7FF'],
+    ['flower', translate(language, 'allergens'), allergySettings.allergens.length ? `${allergySettings.allergens.length} active` : 'None selected', '#A98BE3'],
+    ['notifications', translate(language, 'notifications'), notificationEnabled ? 'Enabled' : 'Tap to set up', '#55D6A8'],
+  ] as const;
 
   const supportItems = [
     ['bug', translate(language, 'reportBug'), 'Report issues and bugs'],
@@ -2123,7 +2125,13 @@ function SettingsScreen({
 
   const SettingRow = ({ icon, title, subtitle, color = '#8FA0B5', onPress }: { icon: string; title: string; subtitle: string; color?: string; onPress?: () => void }) => (
     <Pressable style={[styles.settingsRow, theme === 'light' && styles.settingsRowLight]} onPress={onPress}>
-      <View style={[styles.settingIcon, theme === 'light' && styles.settingIconLight]}><Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={24} color={theme === 'light' ? '#607080' : color} /></View>
+      <View style={[
+        styles.settingIcon,
+        theme === 'light' && styles.settingIconLight,
+        { borderColor: `${color}55`, backgroundColor: theme === 'light' ? `${color}18` : `${color}20` },
+      ]}>
+        <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={22} color={color} />
+      </View>
       <View style={styles.settingTextWrap}>
         <Text style={[styles.settingTitle, theme === 'light' && styles.settingTitleLight]}>{title}</Text>
         <Text style={[styles.settingSubtitle, theme === 'light' && styles.settingSubtitleLight]}>{subtitle}</Text>
@@ -2238,7 +2246,13 @@ function SettingsScreen({
       <ScrollView contentContainerStyle={[styles.settingsContent, theme === 'light' && styles.settingsContentLight]}>
         {settingsHeader('Shopping List')}
         <View style={styles.shoppingAddRow}>
-          <TextInput value={shoppingName} onChangeText={setShoppingName} placeholder="Add a product..." placeholderTextColor="#777C8E" style={[styles.webInput, { flex: 1 }]} />
+          <TextInput
+            value={shoppingName}
+            onChangeText={setShoppingName}
+            placeholder="Add a product..."
+            placeholderTextColor={theme === 'light' ? '#7B8795' : '#777C8E'}
+            style={[styles.webInput, theme === 'light' && styles.manualInputLight, { flex: 1 }]}
+          />
           <Pressable style={styles.shoppingAddButton} onPress={addItem}><Ionicons name="add" size={24} color={colors.background} /></Pressable>
         </View>
         {shopping.length === 0 ? (
@@ -2275,8 +2289,17 @@ function SettingsScreen({
         <Text style={[styles.settingsSubDescription, theme === 'light' && styles.lightMutedText]}>{translate(language, 'allergensText')}</Text>
         {choices.map((allergen) => (
           <Pressable key={allergen} style={[styles.allergenRow, theme === 'light' && styles.allergenRowLight, allergySettings.allergens.includes(allergen) && styles.allergenRowActive]} onPress={() => toggleAllergen(allergen)}>
-            <Text style={[styles.allergenText, theme === 'light' && styles.lightText]}>{allergen}</Text>
-            <Ionicons name={allergySettings.allergens.includes(allergen) ? 'checkbox' : 'square-outline'} size={24} color={allergySettings.allergens.includes(allergen) ? colors.gold : colors.muted} />
+            <View style={styles.allergenNameRow}>
+              <View style={[styles.allergenIcon, theme === 'light' && styles.allergenIconLight]}>
+                <Ionicons name="leaf-outline" size={18} color={allergySettings.allergens.includes(allergen) ? colors.gold : colors.muted} />
+              </View>
+              <Text style={[styles.allergenText, theme === 'light' && styles.lightText]}>{allergen}</Text>
+            </View>
+            <Ionicons
+              name={allergySettings.allergens.includes(allergen) ? 'checkbox' : 'square-outline'}
+              size={24}
+              color={allergySettings.allergens.includes(allergen) ? (theme === 'light' ? '#315F91' : colors.gold) : colors.muted}
+            />
           </Pressable>
         ))}
       </ScrollView>
@@ -2309,12 +2332,37 @@ function SettingsScreen({
       <ScrollView contentContainerStyle={[styles.settingsContent, theme === 'light' && styles.settingsContentLight]}>
         {settingsHeader('Privacy Policy')}
         <View style={[styles.privacyCard, theme === 'light' && styles.privacyCardLight]}>
+          <View style={[styles.privacyIconTile, theme === 'light' && styles.privacyIconTileLight]}>
+            <Ionicons name="shield-checkmark" size={30} color={theme === 'light' ? '#23836D' : '#72E3C1'} />
+          </View>
           <Text style={[styles.privacyHeading, theme === 'light' && styles.lightText]}>{translate(language, 'dataOnDevice')}</Text>
           <Text style={[styles.privacyText, theme === 'light' && styles.lightMutedText]}>{translate(language, 'privacyText1')}</Text>
           <Text style={[styles.privacyHeading, theme === 'light' && styles.lightText]}>{translate(language, 'networkLookups')}</Text>
           <Text style={[styles.privacyText, theme === 'light' && styles.lightMutedText]}>{translate(language, 'privacyText2')}</Text>
           <Text style={[styles.privacyHeading, theme === 'light' && styles.lightText]}>{translate(language, 'noAccount')}</Text>
           <Text style={[styles.privacyText, theme === 'light' && styles.lightMutedText]}>{translate(language, 'privacyText3')}</Text>
+          <Pressable
+            style={[styles.settingsActionButton, theme === 'light' && styles.settingsActionButtonLight]}
+            onPress={async () => {
+              const data = await exportPersonalData();
+              Alert.alert('Local data export', `${data.length} characters of personal data are available locally.`);
+            }}
+          >
+            <Ionicons name="download-outline" size={20} color={theme === 'light' ? '#315F91' : colors.gold} />
+            <Text style={[styles.settingsActionText, theme === 'light' && styles.settingsActionTextLight]}>Export local data summary</Text>
+          </Pressable>
+          <Pressable
+            style={[styles.settingsActionButton, styles.settingsActionDanger]}
+            onPress={async () => {
+              await clearPersonalHistory();
+              setShopping([]);
+              setAllergySettings({ allergens: [] });
+              Alert.alert('Personal history cleared', 'Watchlist, shopping list, allergies and scan history were cleared.');
+            }}
+          >
+            <Ionicons name="trash-outline" size={20} color="#FF7A86" />
+            <Text style={[styles.settingsActionText, styles.settingsActionDangerText]}>Clear personal history</Text>
+          </Pressable>
         </View>
       </ScrollView>
     );
@@ -2348,9 +2396,19 @@ function SettingsScreen({
           <Ionicons name="person" size={38} color={colors.text} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.profileName, theme === 'light' && styles.profileNameLight]}>Halal Food Scanner</Text>
-          <Text style={[styles.profileRole, theme === 'light' && styles.profileRoleLight]}>Halal Food Enthusiast</Text>
-          <View style={[styles.freeBadge, theme === 'light' && styles.freeBadgeLight]}><Ionicons name="partly-sunny" size={13} color={colors.orange} /><Text style={styles.freeBadgeText}> {translate(language, 'free')}</Text></View>
+          <Text style={[styles.profileName, theme === 'light' && styles.profileNameLight]}>
+            HalalScanner
+          </Text>
+          <Text style={[styles.profileRole, theme === 'light' && styles.profileRoleLight]}>
+            Your personal halal shopping companion
+          </Text>
+          <View style={[styles.freeBadge, theme === 'light' && styles.freeBadgeLight]}>
+            <Ionicons name="shield-checkmark" size={13} color={colors.orange} />
+            <Text style={styles.freeBadgeText}> {translate(language, 'free')}</Text>
+          </View>
+        </View>
+        <View style={[styles.profileStatus, theme === 'light' && styles.profileStatusLight]}>
+          <Ionicons name="checkmark" size={16} color={theme === 'light' ? '#23836D' : '#72E3C1'} />
         </View>
       </View>
 
@@ -2372,12 +2430,14 @@ function SettingsScreen({
       </View>
 
       <Text style={[styles.settingsSection, theme === 'light' && styles.profileRoleLight]}>{translate(language, 'preference')}</Text>
-      {menuItems.map(([icon, title, subtitle]) => (
+      <View style={styles.settingsGroup}>
+      {menuItems.map(([icon, title, subtitle, color]) => (
         <SettingRow
           key={title}
           icon={icon}
           title={title}
           subtitle={subtitle}
+          color={color}
           onPress={() => {
             if (title === 'Appearance' || title === translate(language, 'appearance')) setView('theme');
             else if (title === 'Language' || title === translate(language, 'language')) setView('language');
@@ -2388,8 +2448,10 @@ function SettingsScreen({
           }}
         />
       ))}
+      </View>
 
       <Text style={[styles.settingsSection, theme === 'light' && styles.profileRoleLight]}>{translate(language, 'support')}</Text>
+      <View style={styles.settingsGroup}>
       {supportItems.map(([icon, title, subtitle]) => (
         <SettingRow
           key={title}
@@ -2399,14 +2461,16 @@ function SettingsScreen({
           onPress={() => setView('feedback')}
         />
       ))}
+      </View>
 
       <Text style={[styles.settingsSection, theme === 'light' && styles.profileRoleLight]}>{translate(language, 'application')}</Text>
-      <SettingRow icon="phone-portrait" title={translate(language, 'compatibility')} subtitle="iPhone, iPad" />
-      <SettingRow icon="person" title={translate(language, 'developer')} subtitle="Essid Solutions" />
-      <SettingRow icon="image" title="Icon" subtitle="HalalScanner" />
-      <SettingRow icon="hand-left" title={translate(language, 'privacyPolicy')} subtitle="View privacy details" onPress={() => setView('privacy')} />
-      <SettingRow icon="pricetag" title="Version" subtitle="1.2.3" />
-      <SettingRow icon="lock-closed" title={translate(language, 'subscription')} subtitle={translate(language, 'free')} />
+      <View style={styles.settingsGroup}>
+        <SettingRow icon="phone-portrait" title={translate(language, 'compatibility')} subtitle="iPhone, iPad and Android" color="#70A7FF" />
+        <SettingRow icon="person" title={translate(language, 'developer')} subtitle="Essid Solutions" color="#A98BE3" />
+        <SettingRow icon="hand-left" title={translate(language, 'privacyPolicy')} subtitle="View privacy details" color="#55D6A8" onPress={() => setView('privacy')} />
+        <SettingRow icon="pricetag" title="Version" subtitle="1.2.3" color="#A88A38" />
+        <SettingRow icon="lock-closed" title={translate(language, 'subscription')} subtitle={translate(language, 'free')} color="#F08A6A" />
+      </View>
     </ScrollView>
   );
 }
@@ -3692,6 +3756,8 @@ const styles = StyleSheet.create({
   profileCard: { minHeight: 150, borderRadius: 24, backgroundColor: colors.surface, padding: compactLayout ? 14 : 18, flexDirection: 'row', alignItems: 'center', gap: compactLayout ? 12 : 16 },
   profileCardLight: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDE3EA' },
   profileAvatar: { width: compactLayout ? 82 : 110, height: compactLayout ? 82 : 110, borderRadius: compactLayout ? 41 : 55, borderWidth: 3, borderColor: colors.gold, backgroundColor: '#30291E', alignItems: 'center', justifyContent: 'center' },
+  profileStatus: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#23483D', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end', marginBottom: 8 },
+  profileStatusLight: { backgroundColor: '#E8F6F1', borderWidth: 1, borderColor: '#C4E5DA' },
   profileName: { color: colors.text, fontSize: 20, fontWeight: '900' },
   profileNameLight: { color: '#1A2333' },
   profileRole: { color: '#AEB2C1', fontSize: 16, marginTop: 6 },
@@ -3710,9 +3776,13 @@ const styles = StyleSheet.create({
   donateButton: { height: 52, borderRadius: 26, backgroundColor: colors.gold, marginTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   donateButtonText: { color: colors.background, fontSize: 17, fontWeight: '900' },
   settingsSection: { color: '#AEB2C1', fontSize: 14, fontWeight: '900', letterSpacing: 1.5, marginTop: 28, marginBottom: 10 },
-  settingsRow: { minHeight: 84, borderRadius: 22, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 10 },
-  settingsRowLight: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDE3EA' },
-  settingIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#242938', alignItems: 'center', justifyContent: 'center' },
+  settingsGroup: {
+    borderRadius: 22,
+    overflow: 'hidden',
+  },
+  settingsRow: { minHeight: 74, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#252A38' },
+  settingsRowLight: { backgroundColor: '#FFFFFF', borderBottomColor: '#EDF1F5' },
+  settingIcon: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, backgroundColor: '#242938', alignItems: 'center', justifyContent: 'center' },
   settingIconLight: { backgroundColor: '#EDF1F5' },
   settingTextWrap: { flex: 1, marginHorizontal: 14 },
   settingTitle: { color: colors.text, fontSize: 18, fontWeight: '900' },
@@ -3744,6 +3814,9 @@ const styles = StyleSheet.create({
   allergenRow: { minHeight: 58, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginBottom: 8 },
   allergenRowLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
   allergenRowActive: { borderColor: '#76613C', backgroundColor: '#30291E' },
+  allergenNameRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  allergenIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#242938', alignItems: 'center', justifyContent: 'center' },
+  allergenIconLight: { backgroundColor: '#F0F3F6' },
   allergenText: { color: colors.text, fontSize: 16, fontWeight: '800' },
   offlineCard: { backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1, borderColor: colors.line, alignItems: 'center', padding: 24 },
   offlineCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
@@ -3752,8 +3825,16 @@ const styles = StyleSheet.create({
   offlineDescription: { color: colors.muted, lineHeight: 22, textAlign: 'center', marginTop: 10 },
   privacyCard: { backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1, borderColor: colors.line, padding: 18 },
   privacyCardLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
+  privacyIconTile: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#23483D', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 4 },
+  privacyIconTileLight: { backgroundColor: '#E8F6F1', borderWidth: 1, borderColor: '#C4E5DA' },
   privacyHeading: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 12 },
   privacyText: { color: colors.muted, lineHeight: 22, marginTop: 6 },
+  settingsActionButton: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: '#343A49', backgroundColor: '#171B28', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingHorizontal: 12 },
+  settingsActionButtonLight: { backgroundColor: '#FFFFFF', borderColor: '#DDE3EA' },
+  settingsActionText: { color: colors.gold, fontSize: 14, fontWeight: '900' },
+  settingsActionTextLight: { color: '#315F91' },
+  settingsActionDanger: { backgroundColor: '#47222A', borderColor: '#71313B' },
+  settingsActionDangerText: { color: '#FF8A96' },
   websitePage: { flex: 1, backgroundColor: '#090D18' },
   webPageScroll: { flex: 1, height: Platform.OS === 'web' ? '100%' : undefined, minHeight: 0 },
   websitePageLight: { backgroundColor: '#F5F7FA' },
