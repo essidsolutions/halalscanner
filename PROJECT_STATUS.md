@@ -29,3 +29,4 @@
 | W024 | complete | Contabo/Caddy deployment and rollback documentation prepared; no VPS/DNS/TLS deployment performed | W025 |
 | W025 | complete | Expo store checklist and localized metadata checklist prepared; signing, screenshots, external builds and submissions remain owner actions | W026 |
 | W026 | complete | Playwright 11/11 pass across 320,390,759,760,768,1024,1440, public route navigation, navbar alignment and light-theme contrast | None |
+| W027 | complete | Live Umm al-Qura Ramadan/Eid/Hijri date calculations; location-aware prayer times with minute refresh; 40 Vitest and 11 Playwright checks pass | None |

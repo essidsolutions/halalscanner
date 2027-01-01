@@ -9,6 +9,7 @@ export default defineConfig({
       'tests/w013.test.ts',
       'tests/w014.test.ts',
       'tests/w019.test.ts',
+      'tests/islamicCalendar.test.ts',
     ],
   },
 });

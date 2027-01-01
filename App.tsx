@@ -24,6 +24,16 @@ import * as Linking from 'expo-linking';
 import * as Device from 'expo-device';
 import { Coordinates, CalculationMethod, PrayerTimes } from 'adhan';
 import {
+  findUpcomingHijriDate,
+  formatGregorianDate,
+  formatHijriDate,
+  getRamadanCycle,
+  getHijriEventDates,
+  IslamicCalendarLocale,
+  localeForCalendar,
+  daysBetween,
+} from './src/islamicCalendar';
+import {
   assessIngredients,
   lookupBarcode,
   searchProducts,
@@ -200,6 +210,7 @@ function BottomNav({
 function HomeScreen() {
   const { theme, language } = useAppearance();
   const lightTheme = theme === 'light';
+  const [now, setNow] = useState(() => new Date());
   const [locationName, setLocationName] = useState<string>(
     translate(language, 'defaultLocation'),
   );
@@ -212,42 +223,75 @@ function HomeScreen() {
   });
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    (async () => {
+    let cancelled = false;
+    const recalculate = (latitude: number, longitude: number) => {
+      if (cancelled) return;
+      const coordinates = new Coordinates(latitude, longitude);
+      const params = CalculationMethod.MuslimWorldLeague();
+      const date = new Date();
+      const times = new PrayerTimes(coordinates, date, params);
+      const format = (value: Date) =>
+        value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      setPrayerTimes({
+        Fajr: format(times.fajr),
+        Dhuhr: format(times.dhuhr),
+        Asr: format(times.asr),
+        Maghrib: format(times.maghrib),
+        Isha: format(times.isha),
+      });
+    };
+
+    const loadLocation = async () => {
       try {
+        if (Platform.OS === 'web') {
+          const browserNavigator = (globalThis as typeof globalThis & {
+            navigator?: {
+              geolocation?: {
+                getCurrentPosition: (
+                  success: (position: { coords: { latitude: number; longitude: number } }) => void,
+                  error?: () => void,
+                  options?: { enableHighAccuracy?: boolean; timeout?: number },
+                ) => void;
+              };
+            };
+          }).navigator;
+          if (!browserNavigator?.geolocation) return;
+          browserNavigator.geolocation.getCurrentPosition(
+            (position) => {
+              recalculate(position.coords.latitude, position.coords.longitude);
+              setLocationName('Current location');
+            },
+            () => setLocationName(translate(language, 'defaultLocation')),
+            { enableHighAccuracy: false, timeout: 10000 },
+          );
+          return;
+        }
+
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== 'granted') return;
-
         let location = await Location.getLastKnownPositionAsync();
         if (!location) {
           location = await Location.getCurrentPositionAsync({
             accuracy: Location.Accuracy.Balanced,
           });
         }
-        if (!location) return;
-
         const [place] = await Location.reverseGeocodeAsync(location.coords);
         if (place?.city || place?.region) {
           setLocationName(place.city || place.region || 'Current location');
         }
-
-        const coordinates = new Coordinates(location.coords.latitude, location.coords.longitude);
-        const params = CalculationMethod.MuslimWorldLeague();
-        const times = new PrayerTimes(coordinates, new Date(), params);
-        const format = (date: Date) =>
-          date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-        setPrayerTimes({
-          Fajr: format(times.fajr),
-          Dhuhr: format(times.dhuhr),
-          Asr: format(times.asr),
-          Maghrib: format(times.maghrib),
-          Isha: format(times.isha),
-        });
+        recalculate(location.coords.latitude, location.coords.longitude);
       } catch {
         setLocationName(translate(language, 'defaultLocation'));
       }
-    })();
-  }, []);
+    };
+    loadLocation();
+
+    const interval = setInterval(() => setNow(new Date()), 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [language]);
 
   const prayerEntries = [
     ['Fajr', prayerTimes.Fajr],
@@ -256,13 +300,29 @@ function HomeScreen() {
     ['Maghrib', prayerTimes.Maghrib],
     ['Isha', prayerTimes.Isha],
   ] as const;
-  const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const parseTime = (value: string) => {
     const [hours, minutes] = value.split(':').map(Number);
     return hours * 60 + minutes;
   };
   const nextPrayer =
     prayerEntries.find(([, time]) => parseTime(time) > nowMinutes) || prayerEntries[0];
+  const calendarLocale = language as IslamicCalendarLocale;
+  const ramadanCycle = getRamadanCycle(now);
+  const hijriEventDates = getHijriEventDates(now);
+  const dateLabel = `${formatGregorianDate(now, calendarLocale)} · ${formatHijriDate(now, calendarLocale)}`;
+  const ramadanStart = ramadanCycle?.ramadanStart;
+  const ramadanEnd = ramadanCycle?.eidStart ? new Date(ramadanCycle.eidStart.getTime() - 86400000) : null;
+  const ramadanDateLabel = ramadanStart && ramadanEnd
+    ? `${ramadanStart.toLocaleDateString(localeForCalendar(calendarLocale), { day: 'numeric', month: 'short' })} - ${ramadanEnd.toLocaleDateString(localeForCalendar(calendarLocale), { day: 'numeric', month: 'short' })}`
+    : formatHijriDate(now, calendarLocale);
+  const ramadanCountdown = ramadanCycle?.ramadanDay
+    ? `Day ${ramadanCycle.ramadanDay} of Ramadan${ramadanCycle.eidDay !== null ? ` · Eid in ${ramadanCycle.eidDay} day${ramadanCycle.eidDay === 1 ? '' : 's'}` : ''}`
+    : ramadanCycle
+      ? ramadanCycle.daysUntilRamadan <= 0
+        ? 'Ramadan date awaiting confirmation'
+        : `In ${ramadanCycle.daysUntilRamadan} day${ramadanCycle.daysUntilRamadan === 1 ? '' : 's'}`
+      : 'Ramadan date unavailable';
 
   return (
     <ScrollView
@@ -270,7 +330,7 @@ function HomeScreen() {
       contentContainerStyle={styles.screenContent}
     >
       <Text style={[styles.kicker, lightTheme && styles.lightMutedText]}>
-        Thursday, 31 December · 22 Rajab 1448
+        {dateLabel}
       </Text>
       <Text style={[styles.heroGreeting, lightTheme && styles.lightText]}>{translate(language, 'assalamu')}</Text>
 
@@ -338,24 +398,37 @@ function HomeScreen() {
           <Ionicons name="moon" size={24} color={colors.gold} />
         </View>
         <Text style={[styles.cardTitle, lightTheme && styles.lightText]}>{translate(language, 'ramadan')}</Text>
-        <Text style={[styles.cardDate, lightTheme && styles.lightMutedText]}>{translate(language, 'ramadanDate')}</Text>
-        <Text style={styles.countdown}>{translate(language, 'in39Days')}</Text>
+        <Text style={[styles.cardDate, lightTheme && styles.lightMutedText]}>{ramadanDateLabel}</Text>
+        <Text style={styles.countdown}>{ramadanCountdown}</Text>
       </View>
 
       {[
-        ['Last 10 Nights', '20 - 29 Ramadan · 27 Feb - 8 Mar', 'In 58 days'],
-        ['Eid ul-Fitr', '1 - 3 Shawwal · 9 Mar - 11', 'In 68 days'],
-        ['First 10 Days of Dhul Hijjah', '1 - 9 Dhul-Hijjah · 7 May - 15', 'In 127 days'],
-      ].map((item) => (
-        <View key={item[0]} style={[styles.eventRow, lightTheme && styles.eventRowLight]}>
+        ['Last 10 Nights', hijriEventDates?.lastTenStart, 9, 20],
+        ['Eid ul-Fitr', hijriEventDates?.eidStart, 10, 1],
+        ['First 10 Days of Dhul Hijjah', hijriEventDates?.dhulHijjahStart, 12, 1],
+      ].map(([label, eventDate, month, day]) => {
+        const date = eventDate as Date | null | undefined;
+        const days = date ? daysBetween(now, date) : null;
+        const dateLabel = date
+          ? date.toLocaleDateString(localeForCalendar(calendarLocale), { day: 'numeric', month: 'short', year: 'numeric' })
+          : 'Date unavailable';
+        return (
+        <View key={String(label)} style={[styles.eventRow, lightTheme && styles.eventRowLight]}>
           <View style={styles.eventLine} />
           <View>
-            <Text style={[styles.eventTitle, lightTheme && styles.lightText]}>{item[0]}</Text>
-            <Text style={[styles.eventDate, lightTheme && styles.lightMutedText]}>{item[1]}</Text>
+            <Text style={[styles.eventTitle, lightTheme && styles.lightText]}>{String(label)}</Text>
+            <Text style={[styles.eventDate, lightTheme && styles.lightMutedText]}>{dateLabel}</Text>
           </View>
-          <Text style={[styles.eventDistance, lightTheme && styles.lightText]}>{item[2]}</Text>
+          <Text style={[styles.eventDistance, lightTheme && styles.lightText]}>
+            {days !== null
+              ? days >= 0
+                ? `In ${days} day${days === 1 ? '' : 's'}`
+                : 'Started'
+              : 'Pending confirmation'}
+          </Text>
         </View>
-      ))}
+        );
+      })}
 
       <View style={styles.notice}>
         <Ionicons name="information-circle-outline" size={18} color={colors.muted} />
