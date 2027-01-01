@@ -32,3 +32,4 @@
 | W027 | complete | Live Umm al-Qura Ramadan/Eid/Hijri date calculations; location-aware prayer times with minute refresh; 40 Vitest and 11 Playwright checks pass | None |
 | W028 | complete | Plain drinking/mineral water resolves Halal; ambiguous additives remain review; 41 Vitest, 14 targeted backend and 11 Playwright checks pass | None |
 | W029 | complete | Settings redesign: grouped preferences, live counts, colored icons, profile/support cards and local privacy controls; 41 Vitest, 11 Playwright and Expo web export pass | None |
+| W030 | complete | Dark and light theme setting cards include dedicated moon/sun icons; 41 Vitest and 11 Playwright checks pass | None |

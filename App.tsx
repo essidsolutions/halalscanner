@@ -2165,7 +2165,20 @@ function SettingsScreen({
             onPress={() => onThemeChange(option)}
           >
             <View style={[styles.themePreview, option === 'light' ? styles.themePreviewLight : styles.themePreviewDark]}>
-              <View style={[styles.themePreviewCard, option === 'light' && styles.themePreviewCardLight]} />
+              <View
+                style={[
+                  styles.themePreviewIcon,
+                  option === 'light'
+                    ? styles.themePreviewIconLight
+                    : styles.themePreviewIconDark,
+                ]}
+              >
+                <Ionicons
+                  name={option === 'light' ? 'sunny' : 'moon'}
+                  size={24}
+                  color={option === 'light' ? '#8A6515' : '#BFC7D9'}
+                />
+              </View>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingTitle, theme === 'light' && styles.settingTitleLight]}>{translate(language, option)}</Text>
@@ -3796,6 +3809,9 @@ const styles = StyleSheet.create({
   themePreview: { width: 76, height: 58, borderRadius: 10, padding: 8 },
   themePreviewDark: { backgroundColor: '#090D18', borderWidth: 1, borderColor: '#343A49' },
   themePreviewLight: { backgroundColor: '#F3F5F8', borderWidth: 1, borderColor: '#DDE3EA' },
+  themePreviewIcon: { flex: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  themePreviewIconDark: { backgroundColor: '#171B28', borderWidth: 1, borderColor: '#343A49' },
+  themePreviewIconLight: { backgroundColor: '#FFF9EC', borderWidth: 1, borderColor: '#E3C989' },
   themePreviewCard: { flex: 1, borderRadius: 6, backgroundColor: '#171B28' },
   themePreviewCardLight: { backgroundColor: '#FFFFFF' },
   languageNative: { width: 88, color: colors.text, fontSize: 20, fontWeight: '900' },
